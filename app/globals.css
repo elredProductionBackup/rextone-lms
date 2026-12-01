@@ -112,7 +112,7 @@ h1, h2, h3, p { margin: 0; }
 .nav-toggle:focus-visible ~ .topbar .menu-btn { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sidebar {
   position: fixed; top: var(--topbar); left: 0; bottom: 0; z-index: 25; width: min(280px, 82vw);
-  padding: 20px 12px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto;
+  padding: 20px 12px calc(20px + env(safe-area-inset-bottom)); overflow: hidden; overscroll-behavior: contain;
   background: var(--surface); border-right: 1px solid var(--border);
   transform: translateX(-100%); visibility: hidden; transition: transform .22s ease, visibility .22s;
 }
@@ -141,9 +141,9 @@ h1, h2, h3, p { margin: 0; }
 @media (min-width: 1024px) {
   .menu-btn, .nav-backdrop, .nav-close { display: none; }
   .nav-head { margin: 0 0 8px; }
-  .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+  .layout { padding-left: 248px; }
   .sidebar {
-    position: sticky; z-index: auto; width: auto; height: calc(100vh - var(--topbar));
+    width: 248px; /* stays fixed; only the page scrolls */
     transform: none; visibility: visible; transition: none; box-shadow: none !important;
   }
   .nav a { min-height: 0; padding: 9px 12px; gap: 10px; font-size: 14px; }
