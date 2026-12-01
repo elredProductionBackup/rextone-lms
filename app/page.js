@@ -12,8 +12,7 @@ function SignIn({ error }) {
   return (
     <div className="auth">
       <div className="card auth-card">
-        <div className="eyebrow">Workspace portal</div>
-        <h1>Leave Management</h1>
+        <div className="eyebrow">Rextone Portal</div>
         <p className="muted">Sign in with your work Google account</p>
         {error && <div className="alert error" style={{ marginTop: 20, textAlign: 'left' }}>{Icon.alert}{error}</div>}
 
@@ -23,7 +22,6 @@ function SignIn({ error }) {
             <span className="role-icon">{Icon.user}</span>
             <span className="grow">
               <span className="role-title">Employee</span><span className="badge cl">Standard</span>
-              <div className="item-sub">Apply leave, view balance and holidays</div>
             </span>
             <span className="role-g">{Icon.google}</span>
           </button>
@@ -31,13 +29,10 @@ function SignIn({ error }) {
             <span className="role-icon">{Icon.shield}</span>
             <span className="grow">
               <span className="role-title">Admin</span><span className="badge pl">Manager</span>
-              <div className="item-sub">Manage holidays, quotas and leave records</div>
             </span>
             <span className="role-g">{Icon.google}</span>
           </button>
         </form>
-
-        <div className="auth-foot">{Icon.lock} Restricted to @{process.env.ALLOWED_DOMAIN} accounts</div>
       </div>
     </div>
   )
@@ -97,7 +92,6 @@ export default async function Home({ searchParams }) {
               <div className="date-chip accent"><b>{Number(l.s.slice(8))}</b><span>{fmt(l.s, { month: 'short' })}</span></div>
               <div className="grow">
                 <div className="item-title">{l.s === l.e ? long(l.s) : `${fmt(l.s, { day: 'numeric', month: 'short' })} – ${long(l.e)}`}</div>
-                <div className="item-sub">{daysWord(l.days)}</div>
               </div>
               <div className="item-tags"><TypeBadge type={l.type} /><Status s={l.s} e={l.e} now={now} /></div>
             </div>
@@ -114,7 +108,6 @@ export default async function Home({ searchParams }) {
               <div className="date-chip"><b>{Number(h.d.slice(8))}</b><span>{fmt(h.d, { month: 'short' })}</span></div>
               <div className="grow">
                 <div className="item-title">{h.name}</div>
-                <div className="item-sub">{fmt(h.d, { weekday: 'long' })}, {h.d.slice(0, 4)}</div>
               </div>
             </div>
           )) : <Empty title="No upcoming holidays" />}
