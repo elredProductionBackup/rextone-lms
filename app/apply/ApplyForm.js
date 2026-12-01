@@ -1,27 +1,22 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, toISO, fromISO, dateLabel } from '../pickers.js'
+import { DatePicker, calendarProps, toISO, fromISO, dateLabel } from '../pickers.js'
 import { countLeaveDays } from '../../lib/leave.js'
 
 const short = { weekday: 'short', day: 'numeric', month: 'short' }
 const plural = (n) => (n === 0.5 ? 'Half day' : `${n} working day${n === 1 ? '' : 's'}`)
 
-// Click once = single day. Click another day = range. Click again after a range = start over.
-function nextRange(prev, day) {
-  if (!prev?.from || toISO(prev.from) !== toISO(prev.to)) return { from: day, to: day }
-  return day < prev.from ? { from: day, to: prev.from } : { from: prev.from, to: day }
-}
-
 export default function ApplyForm({ action, clLeft, plLeft, holidays, year, today }) {
   const [type, setType] = useState('CL')
-  const [range, setRange] = useState(undefined)
+  const [[from, to], setRange] = useState([null, null])
   const [half, setHalf] = useState(false)
 
-  const start = range ? toISO(range.from) : ''
-  const end = range ? toISO(range.to) : ''
+  // One click = single day (to stays null). Second click = end of range. Third click starts over.
+  const start = from ? toISO(from) : ''
+  const end = to ? toISO(to) : start
   const single = start && start === end
-  const working = start ? countLeaveDays(start, end, new Set(holidays)) : 0
+  const working = start ? countLeaveDays(start, end, new Set(holidays.map((h) => h.d))) : 0
   const days = half && single ? 0.5 : working
   const left = type === 'CL' ? clLeft : plLeft
   const problem = !start ? null : !working ? 'No working days in this range' : days > left ? `Only ${left} ${type} left` : null
@@ -47,9 +42,17 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year, toda
       <div className="field">
         <span>Dates</span>
         <div className="calendar-box">
-          <Calendar mode="range" holidays={holidays} selected={range}
-            onSelect={(_, day) => { setRange((prev) => nextRange(prev, day)); setHalf(false) }}
-            defaultMonth={fromISO(today)} startMonth={new Date(year, 0)} endMonth={new Date(year, 11)} />
+          <DatePicker
+            inline
+            selectsRange
+            startDate={from}
+            endDate={to}
+            onChange={([s, e]) => { setRange([s, e]); setHalf(false) }}
+            minDate={new Date(year, 0, 1)}
+            maxDate={new Date(year, 11, 31)}
+            openToDate={fromISO(today)}
+            {...calendarProps(holidays)}
+          />
         </div>
         <span className="hint">Tap a day, then tap the last day for a range. Weekends and <span className="holiday-key">holidays</span> are not counted.</span>
       </div>

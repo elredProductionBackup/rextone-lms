@@ -12,7 +12,7 @@ export default async function Apply({ searchParams }) {
   const year = Number(now.slice(0, 4))
   const [b, holidays] = await Promise.all([
     getBalance(session.user.email, year),
-    sql`select date::text as d from holidays where extract(year from date) = ${year}`,
+    sql`select date::text as d, name from holidays where extract(year from date) = ${year}`,
   ])
 
   return (
@@ -22,7 +22,7 @@ export default async function Apply({ searchParams }) {
         <section className="card">
           <div className="card-header"><div><h2>Leave details</h2></div></div>
           <ApplyForm action={applyLeave} clLeft={b.cl_quota - b.cl_used} plLeft={b.pl_quota - b.pl_used}
-            holidays={holidays.map((h) => h.d)} year={year} today={now} />
+            holidays={holidays.map(({ d, name }) => ({ d, name }))} year={year} today={now} />
         </section>
 
         <section className="card">

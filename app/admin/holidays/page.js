@@ -37,7 +37,7 @@ export default async function AdminHolidays({ searchParams }) {
         <section className="card">
           <div className="card-header"><div><h2>Add holiday</h2></div></div>
           <form action={addHoliday} className="card-body form">
-            <div className="field"><span>Date</span><DateField name="date" holidays={holidays.map((h) => h.d)} label="Holiday date" /></div>
+            <div className="field"><span>Date</span><DateField name="date" holidays={holidays.map(({ d, name }) => ({ d, name }))} label="Holiday date" /></div>
             <label className="field"><span>Name</span><input name="name" placeholder="e.g. Diwali" required maxLength={100} /></label>
             <button className="btn block">{Icon.plus}Add holiday</button>
           </form>

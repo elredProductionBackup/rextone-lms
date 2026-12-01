@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { DayPicker } from 'react-day-picker'
-import 'react-day-picker/style.css'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 
 // Local Date <-> 'YYYY-MM-DD' (no timezone shift).
 export const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -20,55 +20,50 @@ export const CalendarIcon = () => (
   </svg>
 )
 
-// Shared calendar look: Monday start, weekends muted, holidays red with a dot.
-export function Calendar({ holidays = [], ...props }) {
-  return (
-    <DayPicker
-      weekStartsOn={1}
-      showOutsideDays
-      modifiers={{ holiday: holidays.map(fromISO), weekend: { dayOfWeek: [0, 6] } }}
-      modifiersClassNames={{ holiday: 'is-holiday', weekend: 'is-weekend' }}
-      {...props}
-    />
-  )
-}
+// Shared calendar setup: Monday start, holidays ([{ d: 'YYYY-MM-DD', name }]) marked with their name on hover.
+export const calendarProps = (holidays = []) => ({
+  calendarStartDay: 1,
+  holidays: holidays.map((h) => ({ date: h.d, holidayName: h.name })), // library wants 'YYYY-MM-DD' strings
+})
 
-// Button that opens a calendar popover. Submits its value through a hidden input named `name`.
+// The button shown in place of a text input; react-datepicker passes value/onClick.
+const Trigger = forwardRef(function Trigger({ value, onClick, placeholder, label }, ref) {
+  return (
+    <button type="button" ref={ref} className="date-btn" onClick={onClick} aria-label={label}>
+      <CalendarIcon />
+      <span className={value ? '' : 'placeholder'}>{value || placeholder}</span>
+    </button>
+  )
+})
+
+// Date button with a calendar popup. Submits through a hidden input named `name`.
 // navigate: instead of a form field, go to ?<name>=<date> on pick (used for page date filters).
 export function DateField({ name, defaultValue = '', holidays, placeholder = 'Pick a date', navigate, align = 'left', label }) {
   const [value, setValue] = useState(defaultValue)
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
   const router = useRouter()
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false)
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
 
   const pick = (d) => {
     if (!d) return
     const iso = toISO(d)
     setValue(iso)
-    setOpen(false)
     if (navigate) router.push(`?${name}=${iso}`)
   }
 
   return (
-    <div className="datefield" ref={ref} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <div className="datefield">
       {!navigate && <input type="hidden" name={name} value={value} />}
-      <button type="button" className="date-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
-        <CalendarIcon />
-        <span className={value ? '' : 'placeholder'}>{value ? dateLabel(value) : placeholder}</span>
-      </button>
-      {open && (
-        <div className={`popover ${align}`} role="dialog" aria-label={label || 'Choose date'}>
-          <Calendar mode="single" holidays={holidays} selected={value ? fromISO(value) : undefined}
-            defaultMonth={value ? fromISO(value) : undefined} onSelect={pick} autoFocus />
-        </div>
-      )}
+      <DatePicker
+        selected={value ? fromISO(value) : null}
+        onChange={pick}
+        dateFormat="EEE, d MMM yyyy"
+        placeholderText={placeholder}
+        customInput={<Trigger label={label} />}
+        popperPlacement={align === 'right' ? 'bottom-end' : 'bottom-start'}
+        showPopperArrow={false}
+        {...calendarProps(holidays)}
+      />
     </div>
   )
 }
+
+export { DatePicker }

@@ -35,7 +35,7 @@ export default async function Attendance({ searchParams }) {
       actions={
         <div className="inline-form">
           <a href={`?date=${addDays(date, -1)}`} className="btn secondary sm" aria-label="Previous day">‹</a>
-          <DateField key={date} name="date" defaultValue={date} holidays={holidays.map((h) => h.d)} navigate align="right" label="Choose date" />
+          <DateField key={date} name="date" defaultValue={date} holidays={holidays.map(({ d, name }) => ({ d, name }))} navigate align="right" label="Choose date" />
           <a href={`?date=${addDays(date, 1)}`} className="btn secondary sm" aria-label="Next day">›</a>
         </div>
       }>
