@@ -73,7 +73,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- top bar ---------- */
 .topbar {
-  position: sticky; top: 0; z-index: 30; height: var(--topbar);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--topbar);
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 var(--gutter); background: var(--surface); border-bottom: 1px solid var(--border);
 }
@@ -101,7 +101,7 @@ h1, h2, h3, p { margin: 0; }
 .divider-v { width: 1px; height: 24px; background: var(--border); }
 
 /* ---------- app frame: slide-in drawer on phones/tablets, fixed sidebar on desktop ---------- */
-.layout { min-height: calc(100vh - var(--topbar)); }
+.layout { min-height: 100vh; padding-top: var(--topbar); }
 .menu-btn {
   display: grid; place-items: center; width: 40px; height: 40px; margin-left: -6px; border-radius: 10px;
   color: var(--text-2); cursor: pointer; flex: none;
