@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { DateField, fromISO, dateLabel } from '../pickers.js'
+import { DateField, fromISO, toISO, dateLabel } from '../pickers.js'
 import { countLeaveDays } from '../../lib/leave.js'
 
 const short = { weekday: 'short', day: 'numeric', month: 'short' }
@@ -13,19 +13,21 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
   const [end, setEnd] = useState('')
   const [half, setHalf] = useState(false)
 
+  const off = new Set(holidays.map((h) => h.d))
   const single = start && start === end
-  const working = start && end ? countLeaveDays(start, end, new Set(holidays.map((h) => h.d))) : 0
+  const working = start && end ? countLeaveDays(start, end, off) : 0
   const days = half && single ? 0.5 : working
   const left = type === 'CL' ? clLeft : plLeft
   const problem = !start ? null
     : end < start ? 'Start date can\'t be after end date'
-    : !working ? 'No working days in this range'
     : days > left ? `Only ${left} ${type} left`
     : null
 
   // Shared calendar options; selectsStart/End make both popups show the chosen range.
+  // Weekends and holidays can't be picked, so every range has at least one working day.
   const range = {
     holidays,
+    filterDate: (d) => d.getDay() !== 0 && d.getDay() !== 6 && !off.has(toISO(d)),
     startDate: start ? fromISO(start) : null,
     endDate: end ? fromISO(end) : null,
     maxDate: new Date(year, 11, 31),
