@@ -20,7 +20,8 @@ export async function applyLeave(formData) {
   const year = today().slice(0, 4)
 
   if (type !== 'CL' && type !== 'PL') fail('Invalid leave type')
-  if (!isDate(start) || !isDate(end) || end < start) fail('Invalid dates')
+  if (!isDate(start) || !isDate(end)) fail('Please pick both dates')
+  if (end < start) fail("Start date can't be after end date")
   if (!start.startsWith(year) || !end.startsWith(year)) fail(`Leave must be within ${year}`)
   if (half && start !== end) fail('Half day leave must be a single date (From and To the same)')
 

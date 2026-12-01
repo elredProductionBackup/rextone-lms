@@ -17,7 +17,11 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
   const working = start && end ? countLeaveDays(start, end, new Set(holidays.map((h) => h.d))) : 0
   const days = half && single ? 0.5 : working
   const left = type === 'CL' ? clLeft : plLeft
-  const problem = !start ? null : !working ? 'No working days in this range' : days > left ? `Only ${left} ${type} left` : null
+  const problem = !start ? null
+    : end < start ? 'Start date can\'t be after end date'
+    : !working ? 'No working days in this range'
+    : days > left ? `Only ${left} ${type} left`
+    : null
 
   // Shared calendar options; selectsStart/End make both popups show the chosen range.
   const range = {
@@ -49,9 +53,10 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
       <div className="form-row">
         <div className="field">
           <span>From</span>
+          {/* Dates after the chosen To date are disabled, so start can't be after end. */}
           <DateField name="start" label="From date" placeholder="Start date" value={start} selectsStart
-            minDate={new Date(year, 0, 1)} {...range}
-            onChange={(d) => { setStart(d); if (!end || end < d) setEnd(d); setHalf(false) }} />
+            minDate={new Date(year, 0, 1)} {...range} maxDate={end ? fromISO(end) : range.maxDate}
+            onChange={(d) => { setStart(d); if (!end) setEnd(d); setHalf(false) }} />
         </div>
         <div className="field">
           <span>To</span>
@@ -73,14 +78,12 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
         <textarea name="reason" maxLength={500} placeholder="e.g. Family function" />
       </label>
 
-      <div className={`summary ${problem ? 'warn' : ''}`} aria-live="polite">
-        {start ? (
-          <>
-            <span>{single ? dateLabel(start) : `${dateLabel(start, short)} – ${dateLabel(end, short)}`}</span>
-            <b>{problem || plural(days)}</b>
-          </>
-        ) : <span className="muted">Weekends and <span className="holiday-key">holidays</span> are not counted</span>}
-      </div>
+      {start && (
+        <div className={`summary ${problem ? 'warn' : ''}`} aria-live="polite">
+          <span>{single ? dateLabel(start) : `${dateLabel(start, short)} – ${dateLabel(end, short)}`}</span>
+          <b>{problem || plural(days)}</b>
+        </div>
+      )}
 
       <div className="actions">
         <button className="btn" disabled={!start || !!problem}>Submit leave</button>

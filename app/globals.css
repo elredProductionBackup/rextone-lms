@@ -411,7 +411,6 @@ body .react-datepicker__day--range-end { border-radius: 0 10px 10px 0 !important
 body .react-datepicker__day--range-start.react-datepicker__day--range-end,
 body .react-datepicker__day--selected:not(.react-datepicker__day--in-range) { border-radius: 10px !important; }
 body .react-datepicker__aria-live { display: none; }
-.holiday-key { color: var(--red); font-weight: 600; }
 
 /* ---------- choice cards (leave type) ---------- */
 fieldset.field { border: 0; margin: 0; padding: 0; }
