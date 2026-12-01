@@ -64,6 +64,7 @@ export function DateField({ name, form, value: controlled, onChange, defaultValu
         customInput={<Trigger label={label} />}
         popperPlacement={align === 'right' ? 'bottom-end' : 'bottom-start'}
         showPopperArrow={false}
+        portalId="datepicker-portal" // render on <body> so table/card overflow can't clip it
         {...calendarProps(holidays)}
         {...rest}
       />
