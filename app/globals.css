@@ -125,6 +125,11 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 1023px) { body:has(.nav-toggle:checked) { overflow: hidden; } }
 .nav { display: grid; gap: 2px; }
 .nav-label { display: block; padding: 0 12px 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nav-head { display: flex; align-items: center; justify-content: space-between; margin: -8px 0 4px; }
+.nav-head .nav-label { padding-bottom: 0; }
+.nav-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--text-2); cursor: pointer; }
+.nav-close:hover { background: var(--hover); }
+.nav-close svg { width: 20px; height: 20px; }
 .nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; color: var(--text-2); font-size: 15px; font-weight: 500; }
 .nav a svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
 .nav a:hover { background: var(--hover); color: var(--text); }
@@ -134,7 +139,8 @@ h1, h2, h3, p { margin: 0; }
 .container { width: 100%; max-width: 1280px; display: grid; gap: 16px; align-content: start; }
 
 @media (min-width: 1024px) {
-  .menu-btn, .nav-backdrop { display: none; }
+  .menu-btn, .nav-backdrop, .nav-close { display: none; }
+  .nav-head { margin: 0 0 8px; }
   .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
   .sidebar {
     position: sticky; z-index: auto; width: auto; height: calc(100vh - var(--topbar));

@@ -19,6 +19,7 @@ export const Icon = {
   alert: <svg {...stroke}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>,
   logout: <svg {...stroke}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>,
   cake: <svg {...stroke}><path d="M4 21h16M5 21v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M5 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 11V8M12 5.5V5" /></svg>,
+  close: <svg {...stroke}><path d="M6 6l12 12M18 6L6 18" /></svg>,
   menu: <svg {...stroke}><path d="M4 6h16M4 12h16M4 18h16" /></svg>,
   google: (
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -90,7 +91,7 @@ export function Shell({ session, area, active, title, badge, actions, children }
       <div className="layout">
         <aside className="sidebar">
           <nav className="nav" aria-label={label}>
-            <div className="nav-label">{label}</div>
+            <div className="nav-head"><div className="nav-label">{label}</div><label htmlFor="nav-open" className="nav-close" aria-hidden="true">{Icon.close}</label></div>
             {items.map(([href, icon, text]) => (
               <a key={href} href={href} aria-current={href === active ? 'page' : undefined}>{Icon[icon]}{text}</a>
             ))}
