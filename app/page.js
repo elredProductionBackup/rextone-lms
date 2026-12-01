@@ -12,7 +12,6 @@ function SignIn({ error }) {
   return (
     <div className="auth">
       <div className="card auth-card">
-        <div className="logo">{Icon.calendar}</div>
         <div className="eyebrow">Workspace portal</div>
         <h1>Leave Management</h1>
         <p className="muted">Sign in with your work Google account</p>
