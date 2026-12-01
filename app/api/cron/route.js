@@ -11,25 +11,26 @@ async function post(text) {
   if (!res.ok) throw new Error(`Slack ${res.status}: ${await res.text()}`)
 }
 
-function attendanceMessage(t) {
+const checkinButton = { type: 'button', style: 'primary', action_id: 'checkin', text: { type: 'plain_text', text: ':white_check_mark: Check in', emoji: true } }
+const checkoutButton = { type: 'button', action_id: 'checkout', text: { type: 'plain_text', text: ':checkered_flag: Check out', emoji: true } }
+
+// Morning: Check in + Check out. Evening: Check out only.
+function attendanceMessage(t, evening) {
   const day = fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })
+  const text = evening ? `Check out for ${day}` : `Attendance for ${day}`
   return {
     channel: process.env.SLACK_ATTENDANCE_CHANNEL,
-    text: `Attendance for ${day}`,
+    text,
     blocks: [
-      { type: 'section', text: { type: 'mrkdwn', text: `:sunny: *Good morning! Attendance for ${day}*\nTap a button to mark your attendance.` } },
-      {
-        type: 'actions',
-        elements: [
-          { type: 'button', style: 'primary', action_id: 'checkin', text: { type: 'plain_text', text: ':white_check_mark: Check in', emoji: true } },
-          { type: 'button', action_id: 'checkout', text: { type: 'plain_text', text: ':checkered_flag: Check out', emoji: true } },
-        ],
-      },
+      { type: 'section', text: { type: 'mrkdwn', text: `*${text}*\n${evening ? 'Heading out? Tap to check out.' : 'Tap a button to mark your attendance.'}` } },
+      { type: 'actions', elements: evening ? [checkoutButton] : [checkinButton, checkoutButton] },
     ],
   }
 }
 
-// Runs daily at 08:00 IST (vercel.json; Hobby plan fires 07:30-08:29 IST): attendance buttons, day-before holiday reminder, Monday digest.
+// Two daily runs (vercel.json; Hobby plan fires within the hour):
+//   /api/cron              08:00 IST: attendance buttons, day-before holiday reminder, Monday digest
+//   /api/cron?run=evening  17:00 IST: check-out reminder
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
@@ -38,13 +39,15 @@ export async function GET(req) {
 
   const t = today()
   const weekday = new Date(t + 'T00:00:00Z').getUTCDay()
+  const evening = new URL(req.url).searchParams.get('run') === 'evening'
   const sent = []
 
   const [holidayToday] = await sql`select 1 from holidays where date = ${t}`
   if (weekday !== 0 && weekday !== 6 && !holidayToday && process.env.SLACK_ATTENDANCE_CHANNEL) {
-    await slackApi('chat.postMessage', attendanceMessage(t))
-    sent.push('attendance')
+    await slackApi('chat.postMessage', attendanceMessage(t, evening))
+    sent.push(evening ? 'checkout' : 'attendance')
   }
+  if (evening) return Response.json({ sent })
 
   // Day-before reminder, on working days only. Friday also covers Sat-Mon, so a Monday holiday isn't announced on Sunday.
   if (weekday !== 0 && weekday !== 6) {
