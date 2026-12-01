@@ -10,9 +10,10 @@
   --text: #0f1222;
   --text-2: #464b5e;
   --muted: #7b8094;
-  --accent: #2f5bea;
-  --accent-hover: #2449c9;
-  --accent-soft: #ebf0ff;
+  --brand: linear-gradient(45deg, #F31E26, #8D1116); /* Rextone red */
+  --accent: #d4181f;
+  --accent-hover: #8D1116;
+  --accent-soft: #fdecec;
   --violet: #6e44dc;
   --violet-soft: #f1ecff;
   --green: #0e8458;
@@ -37,9 +38,9 @@
     --text: #eceef4;
     --text-2: #b7bbca;
     --muted: #868b9e;
-    --accent: #6d8dff;
-    --accent-hover: #8aa3ff;
-    --accent-soft: #1b2448;
+    --accent: #ff5a60;
+    --accent-hover: #ff8085;
+    --accent-soft: #3a1416;
     --violet: #a98cff;
     --violet-soft: #261f45;
     --green: #3ccf91;
@@ -200,10 +201,11 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
   font: inherit; font-weight: 600; font-size: 15px; line-height: 20px;
   padding: 10px 16px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; white-space: nowrap;
-  background: var(--accent); color: #fff; transition: background .15s, border-color .15s;
+  background: var(--brand); color: #fff; transition: background .15s, border-color .15s, filter .15s;
 }
-.btn:hover { background: var(--accent-hover); }
+.btn:hover { filter: brightness(.92); }
 .btn.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn.secondary:hover, .btn.danger:hover { filter: none; }
 .btn.secondary:hover { background: var(--hover); }
 .btn.danger { background: transparent; color: var(--red); border-color: var(--border); }
 .btn.danger:hover { background: var(--red-soft); border-color: transparent; }
@@ -339,9 +341,9 @@ table { width: 100%; border-collapse: collapse; }
   .role-g { display: grid; }
 }
 
-/* sign-in uses the Rextone red brand instead of the app blue */
-.auth { --brand: linear-gradient(45deg, #F31E26, #8D1116); --accent: #d4181f; --accent-soft: rgba(243, 30, 38, .1); --violet: #8D1116; --violet-soft: rgba(141, 17, 22, .1); }
-@media (prefers-color-scheme: dark) { .auth { --accent: #ff5a60; --violet: #ff8a8e; --accent-soft: rgba(243, 30, 38, .16); --violet-soft: rgba(243, 30, 38, .12); } }
+/* sign-in: admin role in maroon */
+.auth { --violet: #8D1116; --violet-soft: rgba(141, 17, 22, .1); }
+@media (prefers-color-scheme: dark) { .auth { --violet: #ff8a8e; --violet-soft: rgba(243, 30, 38, .12); } }
 .auth-card { background: var(--brand) top / 100% 4px no-repeat, radial-gradient(circle at 100% 0, rgba(243, 30, 38, .1), transparent 45%), var(--surface); }
 .auth .eyebrow { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .auth .role .role-icon, .auth .role.admin .role-icon { background: var(--brand); color: #fff; }
