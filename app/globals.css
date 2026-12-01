@@ -339,6 +339,15 @@ table { width: 100%; border-collapse: collapse; }
   .role-g { display: grid; }
 }
 
+/* sign-in uses the Rextone red brand instead of the app blue */
+.auth { --brand: linear-gradient(45deg, #F31E26, #8D1116); --accent: #d4181f; --accent-soft: rgba(243, 30, 38, .1); --violet: #8D1116; --violet-soft: rgba(141, 17, 22, .1); }
+@media (prefers-color-scheme: dark) { .auth { --accent: #ff5a60; --violet: #ff8a8e; --accent-soft: rgba(243, 30, 38, .16); --violet-soft: rgba(243, 30, 38, .12); } }
+.auth-card { background: var(--brand) top / 100% 4px no-repeat, radial-gradient(circle at 100% 0, rgba(243, 30, 38, .1), transparent 45%), var(--surface); }
+.auth .eyebrow { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.auth .role .role-icon, .auth .role.admin .role-icon { background: var(--brand); color: #fff; }
+.auth .role.admin .role-icon { background: linear-gradient(45deg, #8D1116, #4f080b); }
+.auth .role:hover, .auth .role.admin:hover { border-color: #F31E26; }
+
 /* ---------- checkbox, time inputs ---------- */
 .input-time { width: 120px; min-height: 40px; padding: 6px 8px; }
 @media (min-width: 768px) { .input-time { width: 110px; min-height: 32px; font-size: 13px; } }
