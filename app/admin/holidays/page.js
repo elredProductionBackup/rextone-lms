@@ -4,6 +4,7 @@ import { today, fmt } from '../../../lib/leave.js'
 import { Icon, Shell, Flash, Empty } from '../../ui.js'
 import { addHoliday, deleteHoliday } from '../actions.js'
 import { DateField } from '../../pickers.js'
+import { ConfirmButton } from '../../confirm.js'
 
 export default async function AdminHolidays({ searchParams }) {
   const session = await requireAdmin()
@@ -28,7 +29,8 @@ export default async function AdminHolidays({ searchParams }) {
               {h.d >= now && <span className="badge green hide-sm"><span className="dot" />Upcoming</span>}
               <form action={deleteHoliday}>
                 <input type="hidden" name="date" value={h.d} />
-                <button className="icon-btn" aria-label={`Delete ${h.name}`} title="Delete">{Icon.trash}</button>
+                <ConfirmButton className="icon-btn" label={`Delete ${h.name}`} title="Delete holiday?"
+                  message={`${h.name} on ${fmt(h.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} will be removed from the calendar.`}>{Icon.trash}</ConfirmButton>
               </form>
             </div>
           )) : <Empty title="No holidays yet" />}

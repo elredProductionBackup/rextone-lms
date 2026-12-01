@@ -3,6 +3,7 @@ import sql from '../../../lib/db.js'
 import { today, long } from '../../../lib/leave.js'
 import { Shell, Flash, Empty, Avatar, TypeBadge, Status, daysWord } from '../../ui.js'
 import { deleteLeave } from '../actions.js'
+import { ConfirmButton } from '../../confirm.js'
 
 export default async function AdminLeaves({ searchParams }) {
   const session = await requireAdmin()
@@ -34,7 +35,8 @@ export default async function AdminLeaves({ searchParams }) {
                     <td className="right cell-full">
                       <form action={deleteLeave}>
                         <input type="hidden" name="id" value={l.id} />
-                        <button className="btn danger sm">Revoke</button>
+                        <ConfirmButton className="btn danger sm" title="Revoke leave?" confirmLabel="Revoke"
+                          message={`${l.name || l.email}'s ${daysWord(l.days).toLowerCase()} ${l.type} (${l.s === l.e ? long(l.s) : `${long(l.s)} – ${long(l.e)}`}) will be deleted and the days go back to their balance.`}>Revoke</ConfirmButton>
                       </form>
                     </td>
                   </tr>

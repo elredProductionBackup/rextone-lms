@@ -228,6 +228,8 @@ h1, h2, h3, p { margin: 0; }
 .btn.secondary:hover { background: var(--hover); }
 .btn.danger { background: transparent; color: var(--red); border-color: var(--border); }
 .btn.danger:hover { background: var(--red-soft); border-color: transparent; }
+.btn.danger-solid { background: var(--red); color: #fff; }
+.btn.danger-solid:hover { filter: brightness(.9); }
 .btn.sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 8px; }
 .btn.block { width: 100%; }
 .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
@@ -496,3 +498,17 @@ body .react-datepicker__header:has(.dp-head) { position: static; } /* let .dp-pa
 .dp-cell[aria-pressed="true"]:hover { background: var(--accent-hover); }
 .dp-cell:disabled { color: var(--muted); opacity: .45; cursor: default; }
 .rtable .datefield { min-width: 170px; }
+
+/* ---------- confirm dialog ---------- */
+.confirm {
+  width: min(400px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface); color: var(--text); box-shadow: 0 24px 60px -12px rgba(16, 24, 40, .35);
+}
+.confirm::backdrop { background: rgba(15, 18, 34, .45); }
+.confirm[open] { animation: confirm-in .16s ease-out; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.confirm-body { display: grid; gap: 8px; padding: 22px; text-align: left; }
+.confirm h2 { font-size: 17px; font-weight: 700; }
+.confirm p { font-size: 14px; line-height: 1.5; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+@media (max-width: 479px) { .confirm-actions > .btn { flex: 1; } }
