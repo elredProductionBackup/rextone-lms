@@ -49,7 +49,7 @@ export async function setDates(fd) {
   const email = String(fd.get('email') || '')
   const birthday = String(fd.get('birthday') || '')
   const joined = String(fd.get('joined') || '')
-  const page = '/admin/employees'
+  const page = '/admin/celebrations'
   const valid = (s) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s)
   if (!valid(birthday) || !valid(joined)) fail(page, 'Invalid date')
   await sql`update employees set birthday = ${birthday || null}, joined_on = ${joined || null} where email = ${email}`

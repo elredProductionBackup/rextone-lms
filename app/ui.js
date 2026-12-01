@@ -18,6 +18,7 @@ export const Icon = {
   check: <svg {...stroke}><path d="M20 6L9 17l-5-5" /></svg>,
   alert: <svg {...stroke}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>,
   logout: <svg {...stroke}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>,
+  cake: <svg {...stroke}><path d="M4 21h16M5 21v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M5 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 11V8M12 5.5V5" /></svg>,
   lock: <svg {...stroke}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
   google: (
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -42,6 +43,7 @@ const NAV = {
     ['/admin', 'grid', 'Overview', 'Overview'],
     ['/admin/attendance', 'clock', 'Attendance', 'Attendance'],
     ['/admin/employees', 'users', 'Employees', 'People'],
+    ['/admin/celebrations', 'cake', 'Birthdays', 'Birthdays'],
     ['/admin/leaves', 'list', 'Leave records', 'Leaves'],
     ['/admin/holidays', 'calendar', 'Holidays', 'Holidays'],
   ]],
