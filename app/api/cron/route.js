@@ -29,7 +29,7 @@ function attendanceMessage(t) {
   }
 }
 
-// Runs daily at 08:00 IST (vercel.json; Hobby plan fires 07:30-08:29 IST): attendance buttons, day-before holiday alert, Monday digest.
+// Runs daily at 08:00 IST (vercel.json; Hobby plan fires 07:30-08:29 IST): attendance buttons, day-before holiday reminder, Monday digest.
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
@@ -46,11 +46,16 @@ export async function GET(req) {
     sent.push('attendance')
   }
 
-  const tomorrow = await sql`select name from holidays where date = ${addDays(t, 1)}`
-  if (tomorrow.length) {
-    const msg = `:palm_tree: Tomorrow (${fmt(addDays(t, 1))}) is a holiday: *${tomorrow.map((h) => h.name).join(', ')}*`
-    await post(msg)
-    sent.push(msg)
+  // Day-before reminder, on working days only. Friday also covers Sat-Mon, so a Monday holiday isn't announced on Sunday.
+  if (weekday !== 0 && weekday !== 6) {
+    const soon = await sql`select date::text as d, name from holidays
+                           where date between ${addDays(t, 1)} and ${addDays(t, weekday === 5 ? 3 : 1)} order by date`
+    for (const h of soon) {
+      const when = h.d === addDays(t, 1) ? `Tomorrow (${fmt(h.d)})` : fmt(h.d, { weekday: 'long', day: 'numeric', month: 'short' })
+      const msg = `:palm_tree: *Reminder:* ${when} is a holiday for *${h.name}*. Enjoy the day off!`
+      await post(msg)
+      sent.push(msg)
+    }
   }
 
   if (weekday === 1) {
