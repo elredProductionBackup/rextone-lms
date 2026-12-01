@@ -37,15 +37,19 @@ const Trigger = forwardRef(function Trigger({ value, onClick, placeholder, label
 })
 
 // Date button with a calendar popup. Submits through a hidden input named `name`.
+// Uncontrolled by default; pass value + onChange ('YYYY-MM-DD') to control it.
 // navigate: instead of a form field, go to ?<name>=<date> on pick (used for page date filters).
-export function DateField({ name, defaultValue = '', holidays, placeholder = 'Pick a date', navigate, align = 'left', label }) {
-  const [value, setValue] = useState(defaultValue)
+// Other props (selectsStart, minDate, ...) go straight to react-datepicker.
+export function DateField({ name, value: controlled, onChange, defaultValue = '', holidays, placeholder = 'Pick a date', navigate, align = 'left', label, dateFormat = 'EEE, d MMM yyyy', ...rest }) {
+  const [own, setOwn] = useState(defaultValue)
+  const value = controlled ?? own
   const router = useRouter()
 
   const pick = (d) => {
     if (!d) return
     const iso = toISO(d)
-    setValue(iso)
+    setOwn(iso)
+    onChange?.(iso)
     if (navigate) router.push(`?${name}=${iso}`)
   }
 
@@ -55,12 +59,13 @@ export function DateField({ name, defaultValue = '', holidays, placeholder = 'Pi
       <DatePicker
         selected={value ? fromISO(value) : null}
         onChange={pick}
-        dateFormat="EEE, d MMM yyyy"
+        dateFormat={dateFormat}
         placeholderText={placeholder}
         customInput={<Trigger label={label} />}
         popperPlacement={align === 'right' ? 'bottom-end' : 'bottom-start'}
         showPopperArrow={false}
         {...calendarProps(holidays)}
+        {...rest}
       />
     </div>
   )

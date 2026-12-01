@@ -1,25 +1,32 @@
 'use client'
 
 import { useState } from 'react'
-import { DatePicker, calendarProps, toISO, fromISO, dateLabel } from '../pickers.js'
+import { DateField, fromISO, dateLabel } from '../pickers.js'
 import { countLeaveDays } from '../../lib/leave.js'
 
 const short = { weekday: 'short', day: 'numeric', month: 'short' }
 const plural = (n) => (n === 0.5 ? 'Half day' : `${n} working day${n === 1 ? '' : 's'}`)
 
-export default function ApplyForm({ action, clLeft, plLeft, holidays, year, today }) {
+export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
   const [type, setType] = useState('CL')
-  const [[from, to], setRange] = useState([null, null])
+  const [start, setStart] = useState('')
+  const [end, setEnd] = useState('')
   const [half, setHalf] = useState(false)
 
-  // One click = single day (to stays null). Second click = end of range. Third click starts over.
-  const start = from ? toISO(from) : ''
-  const end = to ? toISO(to) : start
   const single = start && start === end
-  const working = start ? countLeaveDays(start, end, new Set(holidays.map((h) => h.d))) : 0
+  const working = start && end ? countLeaveDays(start, end, new Set(holidays.map((h) => h.d))) : 0
   const days = half && single ? 0.5 : working
   const left = type === 'CL' ? clLeft : plLeft
   const problem = !start ? null : !working ? 'No working days in this range' : days > left ? `Only ${left} ${type} left` : null
+
+  // Shared calendar options; selectsStart/End make both popups show the chosen range.
+  const range = {
+    holidays,
+    startDate: start ? fromISO(start) : null,
+    endDate: end ? fromISO(end) : null,
+    maxDate: new Date(year, 11, 31),
+    dateFormat: 'EEE, d MMM',
+  }
 
   return (
     <form action={action} className="card-body form">
@@ -39,25 +46,20 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year, toda
         </div>
       </fieldset>
 
-      <div className="field">
-        <span>Dates</span>
-        <div className="calendar-box">
-          <DatePicker
-            inline
-            selectsRange
-            startDate={from}
-            endDate={to}
-            onChange={([s, e]) => { setRange([s, e]); setHalf(false) }}
-            minDate={new Date(year, 0, 1)}
-            maxDate={new Date(year, 11, 31)}
-            openToDate={fromISO(today)}
-            {...calendarProps(holidays)}
-          />
+      <div className="form-row">
+        <div className="field">
+          <span>From</span>
+          <DateField name="start" label="From date" placeholder="Start date" value={start} selectsStart
+            minDate={new Date(year, 0, 1)} {...range}
+            onChange={(d) => { setStart(d); if (!end || end < d) setEnd(d); setHalf(false) }} />
         </div>
-        <span className="hint">Tap a day, then tap the last day for a range. Weekends and <span className="holiday-key">holidays</span> are not counted.</span>
+        <div className="field">
+          <span>To</span>
+          <DateField name="end" label="To date" placeholder="End date" value={end} selectsEnd align="right"
+            minDate={start ? fromISO(start) : new Date(year, 0, 1)} {...range}
+            onChange={(d) => { setEnd(d); if (!start) setStart(d); setHalf(false) }} />
+        </div>
       </div>
-      <input type="hidden" name="start" value={start} />
-      <input type="hidden" name="end" value={end} />
 
       {single && (
         <label className="switch">
@@ -77,7 +79,7 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year, toda
             <span>{single ? dateLabel(start) : `${dateLabel(start, short)} – ${dateLabel(end, short)}`}</span>
             <b>{problem || plural(days)}</b>
           </>
-        ) : <span className="muted">Pick your dates on the calendar</span>}
+        ) : <span className="muted">Weekends and <span className="holiday-key">holidays</span> are not counted</span>}
       </div>
 
       <div className="actions">

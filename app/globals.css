@@ -382,7 +382,6 @@ body .react-datepicker__month { margin: 0; }
 body .react-datepicker__month-container { float: none; }
 body .react-datepicker__navigation--previous { left: 4px; }
 body .react-datepicker__navigation--next { right: 4px; }
-body .calendar-box .react-datepicker__navigation { top: 0; }
 body .react-datepicker__day-name { width: 40px; margin: 0; line-height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); }
 body .react-datepicker__day {
   width: 40px; height: 40px; line-height: 40px; margin: 1px 0; border-radius: 10px;
@@ -412,7 +411,6 @@ body .react-datepicker__day--range-end { border-radius: 0 10px 10px 0 !important
 body .react-datepicker__day--range-start.react-datepicker__day--range-end,
 body .react-datepicker__day--selected:not(.react-datepicker__day--in-range) { border-radius: 10px !important; }
 body .react-datepicker__aria-live { display: none; }
-.calendar-box { display: flex; justify-content: center; padding: 8px; border: 1px solid var(--border); border-radius: 12px; }
 .holiday-key { color: var(--red); font-weight: 600; }
 
 /* ---------- choice cards (leave type) ---------- */

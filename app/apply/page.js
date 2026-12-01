@@ -22,7 +22,7 @@ export default async function Apply({ searchParams }) {
         <section className="card">
           <div className="card-header"><div><h2>Leave details</h2></div></div>
           <ApplyForm action={applyLeave} clLeft={b.cl_quota - b.cl_used} plLeft={b.pl_quota - b.pl_used}
-            holidays={holidays.map(({ d, name }) => ({ d, name }))} year={year} today={now} />
+            holidays={holidays.map(({ d, name }) => ({ d, name }))} year={year} />
         </section>
 
         <section className="card">
