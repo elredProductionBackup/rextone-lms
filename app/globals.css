@@ -101,7 +101,7 @@ h1, h2, h3, p { margin: 0; }
 .divider-v { width: 1px; height: 24px; background: var(--border); }
 
 /* ---------- app frame: slide-in drawer on phones/tablets, fixed sidebar on desktop ---------- */
-.layout { min-height: 100vh; padding-top: var(--topbar); }
+.layout { min-height: 100vh; min-height: 100dvh; padding-top: var(--topbar); }
 .menu-btn {
   display: grid; place-items: center; width: 40px; height: 40px; margin-left: -6px; border-radius: 10px;
   color: var(--text-2); cursor: pointer; flex: none;
@@ -341,7 +341,7 @@ table { width: 100%; border-collapse: collapse; }
 .balance-row:last-child { padding-bottom: 0; }
 
 /* ---------- sign-in ---------- */
-.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px 16px; }
+.auth { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px 16px; }
 .auth-card { width: 100%; max-width: 480px; padding: 28px 20px; text-align: center;
   background: radial-gradient(circle at 100% 0, var(--accent-soft), transparent 45%), var(--surface); }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
