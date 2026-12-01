@@ -1,14 +1,12 @@
 import { requireAdmin } from '../../auth.js'
 import sql, { getBalances } from '../../lib/db.js'
 import { today, fmt, long, addDays, daysBetween } from '../../lib/leave.js'
-import { Icon, Shell, Flash, Empty, Avatar, Progress, TypeBadge, Status, daysWord } from '../ui.js'
-import { TodayCard } from '../today.js'
+import { Icon, Shell, Empty, Avatar, Progress, TypeBadge, Status, daysWord } from '../ui.js'
 
 const span = (s, e) => (s === e ? fmt(s, { day: 'numeric', month: 'short' }) : `${fmt(s, { day: 'numeric', month: 'short' })} – ${fmt(e, { day: 'numeric', month: 'short' })}`)
 
-export default async function AdminOverview({ searchParams }) {
+export default async function AdminOverview() {
   const session = await requireAdmin()
-  const { ok, error } = await searchParams
   const now = today()
   const year = Number(now.slice(0, 4))
   const [employees, week, recent, [next]] = await Promise.all([
@@ -29,8 +27,6 @@ export default async function AdminOverview({ searchParams }) {
   return (
     <Shell session={session} area="admin" active="/admin" title="Overview"
       actions={<a href="/admin/holidays" className="btn">{Icon.plus}Add holiday</a>}>
-      <Flash ok={ok} error={error} />
-      <TodayCard email={session.user.email} back="/admin" />
       <div className="grid-stats">
         <div className="card stat">
           <div className="stat-top"><span className="stat-label">Employees</span><span className="stat-icon">{Icon.users}</span></div>

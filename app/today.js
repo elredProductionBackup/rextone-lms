@@ -5,7 +5,7 @@ import { punchToday } from './actions.js'
 import { Icon } from './ui.js'
 
 // Today's attendance with a Check in / Check out button, for people who missed the Slack message.
-// back: the page to return to after the button ('/attendance' or '/admin').
+// back: the page to return to after the button ('/attendance' or '/').
 export async function TodayCard({ email, back }) {
   const date = today()
   const [row] = await sql`select check_in, check_out from attendance where email = ${email} and date = ${date}`

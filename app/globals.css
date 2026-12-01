@@ -509,7 +509,7 @@ body .react-datepicker__header:has(.dp-head) { position: static; } /* let .dp-pa
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 @media (max-width: 479px) { .confirm-actions > .btn { flex: 1; } }
 
-/* ---------- today's attendance card (My attendance, Overview) ---------- */
+/* ---------- today's attendance card (My attendance, Dashboard) ---------- */
 .today { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px; }
 .today-info { display: grid; gap: 4px; }
 .today-times { display: flex; gap: 16px; font-size: 15px; }

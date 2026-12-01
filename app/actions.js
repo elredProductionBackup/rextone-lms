@@ -49,7 +49,7 @@ export async function applyLeave(formData) {
 export async function punchToday(formData) {
   const email = (await requireUser()).user.email
   const action = formData.get('action')
-  const back = ['/attendance', '/admin'].includes(formData.get('back')) ? formData.get('back') : '/attendance'
+  const back = ['/attendance', '/'].includes(formData.get('back')) ? formData.get('back') : '/attendance'
   const go = (key, msg) => redirect(`${back}?${key}=` + encodeURIComponent(msg))
   if (action !== 'checkin' && action !== 'checkout') go('error', 'Invalid action')
 

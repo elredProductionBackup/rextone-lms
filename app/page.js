@@ -2,6 +2,7 @@ import { auth, signIn } from '../auth.js'
 import sql, { getBalance } from '../lib/db.js'
 import { today, fmt, long, daysBetween } from '../lib/leave.js'
 import { Icon, Shell, Flash, Empty, Progress, TypeBadge, Status, daysWord } from './ui.js'
+import { TodayCard } from './today.js'
 
 async function login(formData) {
   'use server'
@@ -33,7 +34,7 @@ function SignIn({ error }) {
 }
 
 export default async function Home({ searchParams }) {
-  const { error } = await searchParams
+  const { error, ok } = await searchParams
   const session = await auth()
   if (!session?.user?.email) return <SignIn error={error} />
 
@@ -53,7 +54,8 @@ export default async function Home({ searchParams }) {
     <Shell session={session} area="employee" active="/"
       title={`Welcome back, ${session.user.name?.split(' ')[0] || 'there'}`}
       actions={<a href="/apply" className="btn">{Icon.plus}Apply leave</a>}>
-      <Flash error={error} />
+      <Flash error={error} ok={ok} />
+      <TodayCard email={email} back="/" />
 
       <div className="grid-stats">
         <div className="card stat">
