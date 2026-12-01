@@ -1,7 +1,7 @@
 import { requireUser } from '../../auth.js'
 import sql from '../../lib/db.js'
 import { today, long } from '../../lib/leave.js'
-import { Icon, Shell, Flash, Empty, TypeBadge, Status, daysWord } from '../ui.js'
+import { Shell, Flash, Empty, TypeBadge, Status, daysWord } from '../ui.js'
 
 export default async function MyLeaves({ searchParams }) {
   const session = await requireUser()
@@ -13,8 +13,7 @@ export default async function MyLeaves({ searchParams }) {
     where email = ${session.user.email} and extract(year from start_date) = ${year} order by start_date desc`
 
   return (
-    <Shell session={session} area="employee" active="/my-leaves" title="My leaves"
-      actions={<a href="/apply" className="btn">{Icon.plus}Apply leave</a>}>
+    <Shell session={session} area="employee" active="/my-leaves" title="My leaves">
       <Flash ok={ok} />
       <section className="card">
         {leaves.length ? (
