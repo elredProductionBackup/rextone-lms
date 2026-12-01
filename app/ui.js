@@ -73,10 +73,9 @@ export function Shell({ session, area, active, title, badge, actions, children }
         <div className="topbar-left">
           <label htmlFor="nav-open" className="menu-btn" aria-hidden="true">{Icon.menu}</label>
           {isAdmin(session) && (
-            <nav className="seg" aria-label="Switch view">
-              <a href="/" aria-current={area === 'employee' ? 'page' : undefined}>Employee</a>
-              <a href="/admin" aria-current={area === 'admin' ? 'page' : undefined}>Admin</a>
-            </nav>
+            <a href={area === 'admin' ? '/' : '/admin'} className={area === 'admin' ? 'mode on' : 'mode'} role="switch" aria-checked={area === 'admin'} aria-label="Admin view">
+              <span className="mode-text">{area === 'admin' ? 'Admin' : 'Employee'}</span><span className="mode-knob" />
+            </a>
           )}
         </div>
         <div className="topbar-right">
