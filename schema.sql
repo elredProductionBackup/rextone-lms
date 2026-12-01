@@ -14,7 +14,7 @@ create table leaves (
   type text not null check (type in ('CL', 'PL')),
   start_date date not null,
   end_date date not null check (end_date >= start_date),
-  days int not null,
+  days numeric(4,1) not null, -- 0.5 = half day
   reason text,
   created_at timestamptz default now()
 );

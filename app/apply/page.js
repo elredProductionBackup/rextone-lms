@@ -30,6 +30,10 @@ export default async function Apply({ searchParams }) {
               <label className="field"><span>From</span><input type="date" name="start" required {...range} /></label>
               <label className="field"><span>To</span><input type="date" name="end" required {...range} /></label>
             </div>
+            <label className="check">
+              <input type="checkbox" name="half" />
+              <span>Half day <span className="muted">(single date only, uses 0.5 day)</span></span>
+            </label>
             <label className="field">
               <span>Reason <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></span>
               <textarea name="reason" maxLength={500} placeholder="e.g. Family function" />

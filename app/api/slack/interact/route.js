@@ -1,8 +1,7 @@
 import sql from '../../../../lib/db.js'
 import { isValidSlackSignature, slackApi } from '../../../../lib/slack.js'
-import { today, TZ } from '../../../../lib/leave.js'
-
-const time = (ts) => new Date(ts).toLocaleTimeString('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit' })
+import { today } from '../../../../lib/leave.js'
+import { clock as time } from '../../../../lib/attendance.js'
 
 // Slack calls this when someone taps Check in / Check out on the daily attendance message.
 export async function POST(req) {

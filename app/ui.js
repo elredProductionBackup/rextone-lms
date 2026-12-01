@@ -35,6 +35,7 @@ const NAV = {
     ['/', 'home', 'Dashboard', 'Home'],
     ['/apply', 'send', 'Apply leave', 'Apply'],
     ['/my-leaves', 'list', 'My leaves', 'Leaves'],
+    ['/attendance', 'clock', 'My attendance', 'Attendance'],
     ['/holidays', 'calendar', 'Holidays', 'Holidays'],
   ]],
   admin: ['Administration', [
@@ -135,4 +136,4 @@ export function Status({ s, e, now }) {
   return <span className="badge green"><span className="dot" />Upcoming</span>
 }
 
-export const daysWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`
+export const daysWord = (n) => (n === 0.5 ? 'Half day' : `${n} ${n === 1 ? 'day' : 'days'}`)

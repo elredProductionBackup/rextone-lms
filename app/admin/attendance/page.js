@@ -1,13 +1,9 @@
 import { requireAdmin } from '../../../auth.js'
 import sql from '../../../lib/db.js'
-import { today, fmt, addDays, TZ } from '../../../lib/leave.js'
-import { Shell, Empty, Avatar } from '../../ui.js'
-
-// Check-ins after this time (IST, 24h) count as late.
-const LATE_AFTER = '10:00'
-
-const hhmm = (ts) => new Date(ts).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false })
-const time = (ts) => (ts ? new Date(ts).toLocaleTimeString('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—')
+import { today, fmt, addDays } from '../../../lib/leave.js'
+import { LATE_AFTER, hhmm, offDayOf, attendanceStatus } from '../../../lib/attendance.js'
+import { Shell, Flash, Empty, Avatar } from '../../ui.js'
+import { setAttendance } from '../actions.js'
 
 export default async function Attendance({ searchParams }) {
   const session = await requireAdmin()
@@ -23,18 +19,12 @@ export default async function Attendance({ searchParams }) {
   ])
 
   const leaveOf = Object.fromEntries(leaves.map((l) => [l.email, l.type]))
-  const weekday = new Date(date + 'T00:00:00Z').getUTCDay()
-  const offDay = holiday ? holiday.name : weekday === 0 || weekday === 6 ? 'Weekend' : null
+  const offDay = offDayOf(date, holiday?.name)
   const notStarted = date > now || (date === now && hhmm(Date.now()) <= LATE_AFTER)
-
-  const status = (r) => {
-    if (r.check_in) return hhmm(r.check_in) > LATE_AFTER ? ['amber', 'Late'] : ['green', 'On time']
-    if (leaveOf[r.email]) return [leaveOf[r.email].toLowerCase(), `On leave · ${leaveOf[r.email]}`]
-    if (offDay) return ['', offDay]
-    if (notStarted) return ['', 'Not yet']
-    return ['red', 'Absent']
-  }
-  const list = rows.map((r) => ({ ...r, st: status(r) }))
+  const list = rows.map((r) => ({
+    ...r,
+    st: attendanceStatus({ checkIn: r.check_in, leaveType: leaveOf[r.email], offDay, notStarted }),
+  }))
   const count = (label) => list.filter((r) => r.st[1].startsWith(label)).length
 
   return (
@@ -48,6 +38,7 @@ export default async function Attendance({ searchParams }) {
           <button className="btn sm">Go</button>
         </form>
       }>
+      <Flash error={sp.error} ok={sp.ok} />
       {offDay && <div className="alert ok">{holiday ? `Holiday: ${holiday.name}` : 'Weekend'}. No attendance message is sent on this day.</div>}
 
       <div className="grid-stats">
@@ -61,7 +52,7 @@ export default async function Attendance({ searchParams }) {
         {list.length ? (
           <div className="table-wrap">
             <table className="rtable">
-              <thead><tr><th>Employee</th><th>Check in</th><th>Check out</th><th>Status</th></tr></thead>
+              <thead><tr><th>Employee</th><th>Status</th><th className="right">Check in · Check out</th></tr></thead>
               <tbody>
                 {list.map((r) => (
                   <tr key={r.email}>
@@ -71,9 +62,17 @@ export default async function Attendance({ searchParams }) {
                         <div><div className="who-name">{r.name || r.email}</div><div className="who-mail">{r.email}</div></div>
                       </div>
                     </td>
-                    <td data-label="Check in" className="nowrap">{time(r.check_in)}</td>
-                    <td data-label="Check out" className="nowrap">{time(r.check_out)}</td>
                     <td data-label="Status"><span className={`badge ${r.st[0]}`}><span className="dot" />{r.st[1]}</span></td>
+                    <td className="right cell-full">
+                      {/* Clearing both times and saving deletes the record (marks absent). */}
+                      <form action={setAttendance} className="inline-form" title="Clear both times and save to remove the record">
+                        <input type="hidden" name="email" value={r.email} />
+                        <input type="hidden" name="date" value={date} />
+                        <input className="input-time" type="time" name="in" defaultValue={r.check_in ? hhmm(r.check_in) : ''} aria-label={`Check-in time for ${r.email}`} />
+                        <input className="input-time" type="time" name="out" defaultValue={r.check_out ? hhmm(r.check_out) : ''} aria-label={`Check-out time for ${r.email}`} />
+                        <button className="btn secondary sm">Save</button>
+                      </form>
+                    </td>
                   </tr>
                 ))}
               </tbody>

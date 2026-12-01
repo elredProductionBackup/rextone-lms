@@ -15,19 +15,22 @@ export async function applyLeave(formData) {
   const type = formData.get('type')
   const start = formData.get('start')
   const end = formData.get('end')
+  const half = formData.get('half') === 'on'
   const reason = String(formData.get('reason') || '').slice(0, 500)
   const year = today().slice(0, 4)
 
   if (type !== 'CL' && type !== 'PL') fail('Invalid leave type')
   if (!isDate(start) || !isDate(end) || end < start) fail('Invalid dates')
   if (!start.startsWith(year) || !end.startsWith(year)) fail(`Leave must be within ${year}`)
+  if (half && start !== end) fail('Half day leave must be a single date (From and To the same)')
 
   const [overlap] = await sql`select 1 from leaves where email = ${email} and start_date <= ${end} and end_date >= ${start}`
   if (overlap) fail('You already have leave in that range')
 
   const holidays = await sql`select date::text as d from holidays where date between ${start} and ${end}`
-  const days = countLeaveDays(start, end, new Set(holidays.map((h) => h.d)))
-  if (!days) fail('No working days in that range')
+  const working = countLeaveDays(start, end, new Set(holidays.map((h) => h.d)))
+  if (!working) fail('No working days in that range')
+  const days = half ? 0.5 : working
 
   const b = await getBalance(email, Number(year))
   const left = type === 'CL' ? b.cl_quota - b.cl_used : b.pl_quota - b.pl_used
@@ -36,5 +39,6 @@ export async function applyLeave(formData) {
   await sql`insert into leaves (email, type, start_date, end_date, days, reason)
             values (${email}, ${type}, ${start}, ${end}, ${days}, ${reason})`
   revalidatePath('/', 'layout')
-  redirect(`/my-leaves?ok=` + encodeURIComponent(`Leave added (${days} working day${days === 1 ? '' : 's'}).`))
+  const what = half ? 'half day' : `${days} working day${days === 1 ? '' : 's'}`
+  redirect(`/my-leaves?ok=` + encodeURIComponent(`Leave added (${what}).`))
 }
