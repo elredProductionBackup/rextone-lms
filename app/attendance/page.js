@@ -2,7 +2,8 @@ import { requireUser } from '../../auth.js'
 import sql from '../../lib/db.js'
 import { today, fmt, addDays } from '../../lib/leave.js'
 import { LATE_AFTER, hhmm, clock, offDayOf, attendanceStatus } from '../../lib/attendance.js'
-import { Shell, Empty } from '../ui.js'
+import { Shell, Empty, Flash } from '../ui.js'
+import { TodayCard } from '../today.js'
 
 // 'YYYY-MM' shifted by n months.
 const shiftMonth = (month, n) => {
@@ -49,6 +50,8 @@ export default async function MyAttendance({ searchParams }) {
           {month < now.slice(0, 7) && <a href={`?month=${shiftMonth(month, 1)}`} className="btn secondary sm" aria-label="Next month">Next ›</a>}
         </div>
       }>
+      <Flash ok={sp.ok} error={sp.error} />
+      {month === now.slice(0, 7) && <TodayCard email={email} back="/attendance" />}
       <div className="grid-stats">
         <div className="card stat"><span className="stat-label">On time</span><div className="stat-value">{count('On time')}</div></div>
         <div className="card stat"><span className="stat-label">Late (after {LATE_AFTER})</span><div className="stat-value">{count('Late')}</div></div>

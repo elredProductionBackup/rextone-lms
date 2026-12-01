@@ -1,7 +1,7 @@
 import sql from '../../../../lib/db.js'
 import { isValidSlackSignature, slackApi } from '../../../../lib/slack.js'
 import { today } from '../../../../lib/leave.js'
-import { clock as time } from '../../../../lib/attendance.js'
+import { clock as time, punch } from '../../../../lib/attendance.js'
 
 // Slack calls this when someone taps Check in / Check out on the daily attendance message.
 export async function POST(req) {
@@ -41,22 +41,14 @@ async function record(slackUserId, action) {
   if (!email?.endsWith('@' + domain)) return `Attendance is only for @${domain} accounts.`
 
   await sql`insert into employees (email, name) values (${email}, ${user.real_name || user.name}) on conflict (email) do nothing`
-  const date = today()
+  const { result, at } = await punch(email, today(), action)
 
   if (action === 'checkin') {
-    const [added] = await sql`insert into attendance (email, date) values (${email}, ${date})
-                              on conflict (email, date) do nothing returning check_in`
-    if (added) return `:white_check_mark: Checked in at *${time(added.check_in)}*. Have a great day!`
-    const [row] = await sql`select check_in from attendance where email = ${email} and date = ${date}`
-    return `You already checked in today at *${time(row.check_in)}*.`
+    return result === 'done'
+      ? `:white_check_mark: Checked in at *${time(at)}*. Have a great day!`
+      : `You already checked in today at *${time(at)}*.`
   }
-
-  const [row] = await sql`select check_in, check_out from attendance where email = ${email} and date = ${date}`
-  if (!row) return 'You have not checked in today. Tap *Check in* first.'
-  if (row.check_out) return `You already checked out at *${time(row.check_out)}*.`
-  // "check_out is null" makes a double tap record only the first check-out.
-  const [done] = await sql`update attendance set check_out = now()
-                           where email = ${email} and date = ${date} and check_out is null returning check_out`
-  if (!done) return 'You already checked out today.'
-  return `:checkered_flag: Checked out at *${time(done.check_out)}*. See you tomorrow!`
+  if (result === 'not-checked-in') return 'You have not checked in today. Tap *Check in* first.'
+  if (result === 'already') return `You already checked out at *${time(at)}*.`
+  return `:checkered_flag: Checked out at *${time(at)}*. See you tomorrow!`
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { requireUser } from '../auth.js'
 import sql, { getBalance } from '../lib/db.js'
 import { countLeaveDays, today } from '../lib/leave.js'
+import { punch, clock } from '../lib/attendance.js'
 
 const fail = (msg) => redirect('/apply?error=' + encodeURIComponent(msg))
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
@@ -42,4 +43,19 @@ export async function applyLeave(formData) {
   revalidatePath('/', 'layout')
   const what = half ? 'half day' : `${days} working day${days === 1 ? '' : 's'}`
   redirect(`/my-leaves?ok=` + encodeURIComponent(`Leave added (${what}).`))
+}
+
+// Web Check in / Check out (same rules as the Slack buttons). Returns to the page it came from.
+export async function punchToday(formData) {
+  const email = (await requireUser()).user.email
+  const action = formData.get('action')
+  const back = ['/attendance', '/admin'].includes(formData.get('back')) ? formData.get('back') : '/attendance'
+  const go = (key, msg) => redirect(`${back}?${key}=` + encodeURIComponent(msg))
+  if (action !== 'checkin' && action !== 'checkout') go('error', 'Invalid action')
+
+  const { result, at } = await punch(email, today(), action)
+  revalidatePath('/', 'layout')
+  if (result === 'not-checked-in') go('error', 'Check in first')
+  if (action === 'checkin') go(result === 'done' ? 'ok' : 'error', result === 'done' ? `Checked in at ${clock(at)}` : `Already checked in today at ${clock(at)}`)
+  go(result === 'done' ? 'ok' : 'error', result === 'done' ? `Checked out at ${clock(at)}` : `Already checked out today at ${clock(at)}`)
 }

@@ -508,3 +508,11 @@ body .react-datepicker__header:has(.dp-head) { position: static; } /* let .dp-pa
 .confirm p { font-size: 14px; line-height: 1.5; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 @media (max-width: 479px) { .confirm-actions > .btn { flex: 1; } }
+
+/* ---------- today's attendance card (My attendance, Overview) ---------- */
+.today { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px; }
+.today-info { display: grid; gap: 4px; }
+.today-times { display: flex; gap: 16px; font-size: 15px; }
+.today form .btn { min-width: 140px; }
+@media (max-width: 479px) { .today form, .today form .btn, .today > .badge { width: 100%; justify-content: center; } }
+@media (min-width: 768px) { .today { padding: 18px 20px; } }
