@@ -4,6 +4,7 @@ import { today, fmt, addDays } from '../../../lib/leave.js'
 import { LATE_AFTER, hhmm, offDayOf, attendanceStatus } from '../../../lib/attendance.js'
 import { Shell, Flash, Empty, Avatar } from '../../ui.js'
 import { setAttendance } from '../actions.js'
+import { DateField } from '../../pickers.js'
 
 export default async function Attendance({ searchParams }) {
   const session = await requireAdmin()
@@ -11,12 +12,13 @@ export default async function Attendance({ searchParams }) {
   const now = today()
   const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date || '') ? sp.date : now
 
-  const [rows, leaves, [holiday]] = await Promise.all([
+  const [rows, leaves, holidays] = await Promise.all([
     sql`select e.email, e.name, a.check_in, a.check_out from employees e
         left join attendance a on a.email = e.email and a.date = ${date} order by e.name`,
     sql`select email, type from leaves where ${date} between start_date and end_date`,
-    sql`select name from holidays where date = ${date}`,
+    sql`select date::text as d, name from holidays`,
   ])
+  const holiday = holidays.find((h) => h.d === date)
 
   const leaveOf = Object.fromEntries(leaves.map((l) => [l.email, l.type]))
   const offDay = offDayOf(date, holiday?.name)
@@ -31,12 +33,11 @@ export default async function Attendance({ searchParams }) {
     <Shell session={session} area="admin" active="/admin/attendance"
       title={`Attendance · ${fmt(date, { weekday: 'short', day: 'numeric', month: 'short' })}`}
       actions={
-        <form className="inline-form">
+        <div className="inline-form">
           <a href={`?date=${addDays(date, -1)}`} className="btn secondary sm" aria-label="Previous day">‹</a>
-          <input type="date" name="date" defaultValue={date} aria-label="Date" />
+          <DateField key={date} name="date" defaultValue={date} holidays={holidays.map((h) => h.d)} navigate align="right" label="Choose date" />
           <a href={`?date=${addDays(date, 1)}`} className="btn secondary sm" aria-label="Next day">›</a>
-          <button className="btn sm">Go</button>
-        </form>
+        </div>
       }>
       <Flash error={sp.error} ok={sp.ok} />
       {offDay && <div className="alert ok">{holiday ? `Holiday: ${holiday.name}` : 'Weekend'}. No attendance message is sent on this day.</div>}

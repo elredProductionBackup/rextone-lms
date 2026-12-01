@@ -3,6 +3,7 @@ import sql from '../../../lib/db.js'
 import { today, fmt } from '../../../lib/leave.js'
 import { Icon, Shell, Flash, Empty } from '../../ui.js'
 import { addHoliday, deleteHoliday } from '../actions.js'
+import { DateField } from '../../pickers.js'
 
 export default async function AdminHolidays({ searchParams }) {
   const session = await requireAdmin()
@@ -36,7 +37,7 @@ export default async function AdminHolidays({ searchParams }) {
         <section className="card">
           <div className="card-header"><div><h2>Add holiday</h2></div></div>
           <form action={addHoliday} className="card-body form">
-            <label className="field"><span>Date</span><input type="date" name="date" required /></label>
+            <div className="field"><span>Date</span><DateField name="date" holidays={holidays.map((h) => h.d)} label="Holiday date" /></div>
             <label className="field"><span>Name</span><input name="name" placeholder="e.g. Diwali" required maxLength={100} /></label>
             <button className="btn block">{Icon.plus}Add holiday</button>
           </form>
