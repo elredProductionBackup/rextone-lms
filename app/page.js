@@ -25,13 +25,7 @@ function SignIn({ error }) {
             </span>
             <span className="role-g">{Icon.google}</span>
           </button>
-          <button className="role admin" name="role" value="admin">
-            <span className="role-icon">{Icon.shield}</span>
-            <span className="grow">
-              <span className="role-title">Admin</span><span className="badge pl">Manager</span>
-            </span>
-            <span className="role-g">{Icon.google}</span>
-          </button>
+          <button className="admin-link" name="role" value="admin">Admin login</button>
         </form>
       </div>
     </div>

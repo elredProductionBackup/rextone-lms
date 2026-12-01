@@ -349,11 +349,8 @@ table { width: 100%; border-collapse: collapse; }
 .role { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
   padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--subtle); transition: border-color .15s, background .15s; }
 .auth-card .eyebrow + p { margin-top: 8px; }
-.role:last-child { margin-bottom: 0; }
 .role:hover { border-color: var(--accent); background: var(--surface); }
 .role .role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: none; }
-.role.admin .role-icon { background: var(--violet-soft); color: var(--violet); }
-.role.admin:hover { border-color: var(--violet); }
 .role-title { font-size: 16px; font-weight: 600; margin-right: 6px; }
 .role-g { display: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); flex: none; }
 @media (min-width: 480px) {
@@ -362,14 +359,13 @@ table { width: 100%; border-collapse: collapse; }
   .role-g { display: grid; }
 }
 
-/* sign-in: admin role in maroon */
-.auth { --violet: #8D1116; --violet-soft: rgba(141, 17, 22, .1); }
-@media (prefers-color-scheme: dark) { .auth { --violet: #ff8a8e; --violet-soft: rgba(243, 30, 38, .12); } }
+/* sign-in: brand red */
 .auth-card { background: var(--brand) top / 100% 4px no-repeat, radial-gradient(circle at 100% 0, rgba(243, 30, 38, .1), transparent 45%), var(--surface); }
 .auth .eyebrow { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.auth .role .role-icon, .auth .role.admin .role-icon { background: var(--brand); color: #fff; }
-.auth .role.admin .role-icon { background: linear-gradient(45deg, #8D1116, #4f080b); }
-.auth .role:hover, .auth .role.admin:hover { border-color: #F31E26; }
+.auth .role .role-icon { background: var(--brand); color: #fff; }
+.auth .role:hover { border-color: #F31E26; }
+.admin-link { display: block; margin: 8px auto 0; padding: 8px 12px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.admin-link:hover { color: var(--accent-hover); }
 
 /* ---------- checkbox, time inputs ---------- */
 .input-time { width: 120px; min-height: 40px; padding: 6px 8px; }
