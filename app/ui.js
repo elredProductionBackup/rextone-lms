@@ -73,7 +73,6 @@ export function Shell({ session, area, active, title, badge, actions, children }
       <header className="topbar">
         <div className="topbar-left">
           <label htmlFor="nav-open" className="menu-btn" aria-hidden="true">{Icon.menu}</label>
-          <a href={area === 'admin' ? '/admin' : '/'} className="brand"><span className="logo">{Icon.calendar}</span><span className="hide-sm">Leave Management</span></a>
           {isAdmin(session) && (
             <nav className="seg" aria-label="Switch view">
               <a href="/" aria-current={area === 'employee' ? 'page' : undefined}>Employee</a>

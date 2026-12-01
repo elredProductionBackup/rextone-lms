@@ -78,7 +78,6 @@ h1, h2, h3, p { margin: 0; }
 }
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
 @media (min-width: 768px) { .topbar-left, .topbar-right { gap: 16px; } }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--text); white-space: nowrap; }
 .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; flex: none; }
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--subtle); border: 1px solid var(--border); }
 .seg a { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); }
