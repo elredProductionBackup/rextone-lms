@@ -55,6 +55,9 @@ async function record(slackUserId, action) {
   const [row] = await sql`select check_in, check_out from attendance where email = ${email} and date = ${date}`
   if (!row) return 'You have not checked in today. Tap *Check in* first.'
   if (row.check_out) return `You already checked out at *${time(row.check_out)}*.`
-  const [done] = await sql`update attendance set check_out = now() where email = ${email} and date = ${date} returning check_out`
+  // "check_out is null" makes a double tap record only the first check-out.
+  const [done] = await sql`update attendance set check_out = now()
+                           where email = ${email} and date = ${date} and check_out is null returning check_out`
+  if (!done) return 'You already checked out today.'
   return `:checkered_flag: Checked out at *${time(done.check_out)}*. See you tomorrow!`
 }
