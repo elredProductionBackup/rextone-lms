@@ -442,7 +442,27 @@ fieldset.field legend, .field > span { font-size: 13px; font-weight: 600; color:
 .summary.warn { background: var(--red-soft); color: var(--red); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
-/* month/year dropdowns inside the calendar (birthday, joining date) */
-body .react-datepicker__header__dropdown { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
-body .react-datepicker__header__dropdown select { width: auto; min-height: 32px; padding: 4px 8px; font-size: 13px; border-radius: 8px; }
+/* month/year header inside the calendar (birthday, joining date) */
+body .react-datepicker__header:has(.dp-head) { position: static; } /* let .dp-panel cover the whole calendar */
+.dp-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px; }
+.dp-title { display: flex; gap: 2px; }
+.dp-nav, .dp-pick, .dp-cell { font: inherit; border: 0; background: none; color: var(--text); cursor: pointer; transition: background .12s, color .12s; }
+.dp-nav { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); }
+.dp-nav svg { width: 16px; height: 16px; }
+.dp-nav:hover:not(:disabled), .dp-pick:hover, .dp-cell:hover:not(:disabled) { background: var(--hover); }
+.dp-nav:disabled { opacity: .3; cursor: default; }
+.dp-pick { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+.dp-pick svg { width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
+.dp-pick[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+.dp-pick[aria-expanded="true"] svg { transform: rotate(180deg); color: var(--accent); }
+.dp-panel {
+  position: absolute; left: 8px; right: 8px; top: 50px; bottom: 8px; z-index: 2; background: var(--surface);
+  display: grid; gap: 6px; align-content: start; overflow-y: auto; padding: 4px 2px; text-align: center;
+}
+.dp-panel.months { grid-template-columns: repeat(3, 1fr); }
+.dp-panel.years { grid-template-columns: repeat(4, 1fr); }
+.dp-cell { height: 42px; border-radius: 10px; font-size: 14px; }
+.dp-cell[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.dp-cell[aria-pressed="true"]:hover { background: var(--accent-hover); }
+.dp-cell:disabled { color: var(--muted); opacity: .45; cursor: default; }
 .rtable .datefield { min-width: 170px; }

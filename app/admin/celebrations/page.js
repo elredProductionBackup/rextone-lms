@@ -4,12 +4,10 @@ import { Shell, Flash, Empty, Avatar } from '../../ui.js'
 import { setDates } from '../actions.js'
 import { DateField } from '../../pickers.js'
 
-// Month + year dropdowns so old dates are quick to reach.
+// Clickable month + year in the header so old dates are quick to reach.
 const yearPicker = {
   dateFormat: 'd MMM yyyy',
-  showMonthDropdown: true,
-  showYearDropdown: true,
-  dropdownMode: 'select',
+  monthYear: true,
   minDate: new Date(1950, 0, 1),
   maxDate: new Date(),
 }
