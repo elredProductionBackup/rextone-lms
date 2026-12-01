@@ -29,7 +29,7 @@ function attendanceMessage(t) {
   }
 }
 
-// Runs daily at 09:00 IST (vercel.json): attendance buttons, day-before holiday alert, Monday digest.
+// Runs daily at 08:00 IST (vercel.json; Hobby plan fires 07:30-08:29 IST): attendance buttons, day-before holiday alert, Monday digest.
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
