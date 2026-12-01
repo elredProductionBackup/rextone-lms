@@ -1,6 +1,7 @@
 import sql from '../../../lib/db.js'
 import { today, addDays, fmt } from '../../../lib/leave.js'
 import { slackApi } from '../../../lib/slack.js'
+import { celebrationsOn, celebrationMessage } from '../../../lib/celebrations.js'
 
 async function post(text) {
   const res = await fetch(process.env.SLACK_WEBHOOK_URL, {
@@ -29,7 +30,7 @@ function attendanceMessage(t, evening) {
 }
 
 // Two daily runs (vercel.json; Hobby plan fires within the hour):
-//   /api/cron              08:00 IST: attendance buttons, day-before holiday reminder, Monday digest
+//   /api/cron              08:00 IST: attendance buttons, birthdays/anniversaries, day-before holiday reminder, Monday digest
 //   /api/cron?run=evening  17:00 IST: check-out reminder
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -48,6 +49,18 @@ export async function GET(req) {
     sent.push(evening ? 'checkout' : 'attendance')
   }
   if (evening) return Response.json({ sent })
+
+  // Birthdays and work anniversaries, every day (weekends too), to #general. Mentions the person if Slack knows their email.
+  if (process.env.SLACK_GENERAL_CHANNEL) {
+    const team = await sql`select email, name, birthday::text, joined_on::text from employees
+                           where birthday is not null or joined_on is not null`
+    for (const [i, c] of celebrationsOn(t, team).entries()) {
+      const who = await slackApi('users.lookupByEmail', { email: c.email }).then((r) => `<@${r.user.id}>`, () => `*${c.name || c.email}*`)
+      const text = celebrationMessage(c, who, Number(t.slice(8)) + i)
+      await slackApi('chat.postMessage', { channel: process.env.SLACK_GENERAL_CHANNEL, text })
+      sent.push(text)
+    }
+  }
 
   // Day-before reminder, on working days only. Friday also covers Sat-Mon, so a Monday holiday isn't announced on Sunday.
   if (weekday !== 0 && weekday !== 6) {

@@ -40,7 +40,7 @@ const Trigger = forwardRef(function Trigger({ value, onClick, placeholder, label
 // Uncontrolled by default; pass value + onChange ('YYYY-MM-DD') to control it.
 // navigate: instead of a form field, go to ?<name>=<date> on pick (used for page date filters).
 // Other props (selectsStart, minDate, ...) go straight to react-datepicker.
-export function DateField({ name, value: controlled, onChange, defaultValue = '', holidays, placeholder = 'Pick a date', navigate, align = 'left', label, dateFormat = 'EEE, d MMM yyyy', ...rest }) {
+export function DateField({ name, form, value: controlled, onChange, defaultValue = '', holidays, placeholder = 'Pick a date', navigate, align = 'left', label, dateFormat = 'EEE, d MMM yyyy', ...rest }) {
   const [own, setOwn] = useState(defaultValue)
   const value = controlled ?? own
   const router = useRouter()
@@ -55,7 +55,7 @@ export function DateField({ name, value: controlled, onChange, defaultValue = ''
 
   return (
     <div className="datefield">
-      {!navigate && <input type="hidden" name={name} value={value} />}
+      {!navigate && <input type="hidden" name={name} value={value} form={form} />}
       <DatePicker
         selected={value ? fromISO(value) : null}
         onChange={pick}

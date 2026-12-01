@@ -43,6 +43,19 @@ export async function setQuota(fd) {
   done('/admin/employees', `Quota updated for ${fd.get('email')}`)
 }
 
+// Birthday and joining date for one employee. Either can be left empty.
+export async function setDates(fd) {
+  await requireAdmin()
+  const email = String(fd.get('email') || '')
+  const birthday = String(fd.get('birthday') || '')
+  const joined = String(fd.get('joined') || '')
+  const page = '/admin/employees'
+  const valid = (s) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s)
+  if (!valid(birthday) || !valid(joined)) fail(page, 'Invalid date')
+  await sql`update employees set birthday = ${birthday || null}, joined_on = ${joined || null} where email = ${email}`
+  done(page, `Dates saved for ${email}`)
+}
+
 // Admin correction of one person's day. Times are IST 'HH:MM'. Empty check-in removes the record.
 export async function setAttendance(fd) {
   await requireAdmin()

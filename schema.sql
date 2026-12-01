@@ -5,7 +5,9 @@ create table employees (
   email text primary key,
   name text,
   cl_quota int not null default 12,
-  pl_quota int not null default 15
+  pl_quota int not null default 15,
+  birthday date,
+  joined_on date
 );
 
 create table leaves (

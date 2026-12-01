@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node lib/leave.test.mjs && node lib/slack.test.mjs"
+    "test": "node lib/leave.test.mjs && node lib/slack.test.mjs && node lib/celebrations.test.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",

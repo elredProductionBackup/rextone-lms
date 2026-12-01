@@ -441,3 +441,8 @@ fieldset.field legend, .field > span { font-size: 13px; font-weight: 600; color:
 .summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--subtle); font-size: 14px; }
 .summary.warn { background: var(--red-soft); color: var(--red); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* month/year dropdowns inside the calendar (birthday, joining date) */
+body .react-datepicker__header__dropdown { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+body .react-datepicker__header__dropdown select { width: auto; min-height: 32px; padding: 4px 8px; font-size: 13px; border-radius: 8px; }
+.rtable .datefield { min-width: 170px; }
