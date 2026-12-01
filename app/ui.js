@@ -19,6 +19,7 @@ export const Icon = {
   alert: <svg {...stroke}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>,
   logout: <svg {...stroke}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>,
   cake: <svg {...stroke}><path d="M4 21h16M5 21v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M5 15c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 11V8M12 5.5V5" /></svg>,
+  menu: <svg {...stroke}><path d="M4 6h16M4 12h16M4 18h16" /></svg>,
   lock: <svg {...stroke}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
   google: (
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -30,22 +31,22 @@ export const Icon = {
   ),
 }
 
-// [href, icon, desktop label, phone tab label]
+// [href, icon, label]
 const NAV = {
   employee: ['Workspace', [
-    ['/', 'home', 'Dashboard', 'Home'],
-    ['/apply', 'send', 'Apply leave', 'Apply'],
-    ['/my-leaves', 'list', 'My leaves', 'Leaves'],
-    ['/attendance', 'clock', 'My attendance', 'Attendance'],
-    ['/holidays', 'calendar', 'Holidays', 'Holidays'],
+    ['/', 'home', 'Dashboard'],
+    ['/apply', 'send', 'Apply leave'],
+    ['/my-leaves', 'list', 'My leaves'],
+    ['/attendance', 'clock', 'My attendance'],
+    ['/holidays', 'calendar', 'Holidays'],
   ]],
   admin: ['Administration', [
-    ['/admin', 'grid', 'Overview', 'Overview'],
-    ['/admin/attendance', 'clock', 'Attendance', 'Attendance'],
-    ['/admin/employees', 'users', 'Employees', 'People'],
-    ['/admin/celebrations', 'cake', 'Birthdays', 'Birthdays'],
-    ['/admin/leaves', 'list', 'Leave records', 'Leaves'],
-    ['/admin/holidays', 'calendar', 'Holidays', 'Holidays'],
+    ['/admin', 'grid', 'Overview'],
+    ['/admin/attendance', 'clock', 'Attendance'],
+    ['/admin/employees', 'users', 'Employees'],
+    ['/admin/celebrations', 'cake', 'Birthdays'],
+    ['/admin/leaves', 'list', 'Leave records'],
+    ['/admin/holidays', 'calendar', 'Holidays'],
   ]],
 }
 
@@ -67,8 +68,11 @@ export function Shell({ session, area, active, title, badge, actions, children }
   const [label, items] = NAV[area]
   return (
     <>
+      {/* CSS-only drawer for phones: the checkbox holds open/closed; every link is a full page load so it resets. */}
+      <input type="checkbox" id="nav-open" className="nav-toggle" aria-label="Menu" />
       <header className="topbar">
         <div className="topbar-left">
+          <label htmlFor="nav-open" className="menu-btn" aria-hidden="true">{Icon.menu}</label>
           <a href={area === 'admin' ? '/admin' : '/'} className="brand"><span className="logo">{Icon.calendar}</span><span className="hide-sm">Leave Management</span></a>
           {isAdmin(session) && (
             <nav className="seg" aria-label="Switch view">
@@ -90,13 +94,12 @@ export function Shell({ session, area, active, title, badge, actions, children }
         <aside className="sidebar">
           <nav className="nav" aria-label={label}>
             <div className="nav-label">{label}</div>
-            {items.map(([href, icon, text, short]) => (
-              <a key={href} href={href} aria-current={href === active ? 'page' : undefined} aria-label={text}>
-                {Icon[icon]}<span className="nav-text">{text}</span><span className="nav-short">{short}</span>
-              </a>
+            {items.map(([href, icon, text]) => (
+              <a key={href} href={href} aria-current={href === active ? 'page' : undefined}>{Icon[icon]}{text}</a>
             ))}
           </nav>
         </aside>
+        <label htmlFor="nav-open" className="nav-backdrop" aria-hidden="true" />
         <main className="content">
           <div className="container">
             <div className="page-head">
