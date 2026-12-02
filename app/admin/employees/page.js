@@ -41,9 +41,9 @@ export default async function Employees({ searchParams }) {
                       <form action={setQuota} className="inline-form">
                         <input type="hidden" name="email" value={e.email} />
                         <label htmlFor={`cl-${e.email}`}>CL</label>
-                        <input id={`cl-${e.email}`} className="input-sm" type="number" name="cl" min="0" max="365" defaultValue={e.cl_quota} />
+                        <input id={`cl-${e.email}`} className="input-sm" type="number" name="cl" min="0" max="365" step="0.5" defaultValue={e.cl_quota} />
                         <label htmlFor={`pl-${e.email}`}>PL</label>
-                        <input id={`pl-${e.email}`} className="input-sm" type="number" name="pl" min="0" max="365" defaultValue={e.pl_quota} />
+                        <input id={`pl-${e.email}`} className="input-sm" type="number" name="pl" min="0" max="365" step="0.5" defaultValue={e.pl_quota} />
                         <button className="btn secondary sm">Save</button>
                       </form>
                     </td>

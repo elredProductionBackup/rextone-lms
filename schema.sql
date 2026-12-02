@@ -4,8 +4,8 @@
 create table employees (
   email text primary key,
   name text,
-  cl_quota int not null default 12,
-  pl_quota int not null default 15,
+  cl_quota numeric(4,1) not null default 12,
+  pl_quota numeric(4,1) not null default 15,
   birthday date,
   joined_on date
 );

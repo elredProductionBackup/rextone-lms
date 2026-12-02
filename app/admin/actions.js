@@ -16,7 +16,7 @@ const done = (page, msg) => {
 const isTime = (s) => /^\d{2}:\d{2}$/.test(s)
 const quota = (v) => {
   const n = Number(v)
-  return Number.isInteger(n) && n >= 0 && n <= 365 ? n : null
+  return Number.isInteger(n * 2) && n >= 0 && n <= 365 ? n : null
 }
 
 export async function addHoliday(fd) {
@@ -38,7 +38,7 @@ export async function deleteHoliday(fd) {
 export async function setQuota(fd) {
   await requireAdmin()
   const cl = quota(fd.get('cl')), pl = quota(fd.get('pl'))
-  if (cl === null || pl === null) fail('/admin/employees', 'Quota must be a whole number 0-365')
+  if (cl === null || pl === null) fail('/admin/employees', 'Quota must be 0-365, in steps of 0.5')
   await sql`update employees set cl_quota = ${cl}, pl_quota = ${pl} where email = ${fd.get('email')}`
   done('/admin/employees', `Quota updated for ${fd.get('email')}`)
 }
