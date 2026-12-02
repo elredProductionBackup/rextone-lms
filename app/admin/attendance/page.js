@@ -40,7 +40,7 @@ export default async function Attendance({ searchParams }) {
         </div>
       }>
       <Flash error={sp.error} ok={sp.ok} />
-      {offDay && <div className="alert ok">{holiday ? `Holiday: ${holiday.name}` : 'Weekend'}. No attendance message is sent on this day.</div>}
+      {offDay && <div className="alert ok">{holiday ? `Holiday: ${holiday.name}` : 'Sunday'}. No attendance message is sent on this day.</div>}
 
       <div className="grid-stats">
         <div className="card stat"><span className="stat-label">On time</span><div className="stat-value">{count('On time')}</div></div>

@@ -29,11 +29,11 @@ export default async function MyAttendance({ searchParams }) {
   const byDate = Object.fromEntries(rows.map((r) => [r.d, r]))
   const holidayOf = Object.fromEntries(holidays.map((h) => [h.d, h.name]))
 
-  // Every day of the month up to today, newest first, skipping weekends.
+  // Every day of the month up to today, newest first, skipping Sundays.
   const days = []
   for (let d = first; d <= end; d = addDays(d, 1)) {
     const offDay = offDayOf(d, holidayOf[d])
-    if (offDay === 'Weekend' && !byDate[d]) continue
+    if (offDay === 'Sunday' && !byDate[d]) continue
     const r = byDate[d] || {}
     const leaveType = leaves.find((l) => l.s <= d && d <= l.e)?.type
     const notStarted = d === now && hhmm(Date.now()) <= LATE_AFTER

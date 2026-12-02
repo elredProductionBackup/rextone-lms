@@ -24,10 +24,10 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
     : null
 
   // Shared calendar options; selectsStart/End make both popups show the chosen range.
-  // Weekends and holidays can't be picked, so every range has at least one working day.
+  // Sundays and holidays can't be picked, so every range has at least one working day.
   const range = {
     holidays,
-    filterDate: (d) => d.getDay() !== 0 && d.getDay() !== 6 && !off.has(toISO(d)),
+    filterDate: (d) => d.getDay() !== 0 && !off.has(toISO(d)),
     startDate: start ? fromISO(start) : null,
     endDate: end ? fromISO(end) : null,
     maxDate: new Date(year, 11, 31),

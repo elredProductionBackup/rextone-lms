@@ -44,7 +44,7 @@ export async function GET(req) {
   const sent = []
 
   const [holidayToday] = await sql`select 1 from holidays where date = ${t}`
-  if (weekday !== 0 && weekday !== 6 && !holidayToday && process.env.SLACK_ATTENDANCE_CHANNEL) {
+  if (weekday !== 0 && !holidayToday && process.env.SLACK_ATTENDANCE_CHANNEL) {
     await slackApi('chat.postMessage', attendanceMessage(t, evening))
     sent.push(evening ? 'checkout' : 'attendance')
   }
@@ -62,10 +62,10 @@ export async function GET(req) {
     }
   }
 
-  // Day-before reminder, on working days only. Friday also covers Sat-Mon, so a Monday holiday isn't announced on Sunday.
-  if (weekday !== 0 && weekday !== 6) {
+  // Day-before reminder, on working days only. Saturday also covers Sun-Mon, so a Monday holiday isn't announced on Sunday.
+  if (weekday !== 0) {
     const soon = await sql`select date::text as d, name from holidays
-                           where date between ${addDays(t, 1)} and ${addDays(t, weekday === 5 ? 3 : 1)} order by date`
+                           where date between ${addDays(t, 1)} and ${addDays(t, weekday === 6 ? 2 : 1)} order by date`
     for (const h of soon) {
       const when = h.d === addDays(t, 1) ? `Tomorrow (${fmt(h.d)})` : fmt(h.d, { weekday: 'long', day: 'numeric', month: 'short' })
       const msg = `:palm_tree: *Reminder:* ${when} is a holiday for *${h.name}*. Enjoy the day off!`
