@@ -30,7 +30,7 @@ export default async function Apply({ searchParams }) {
           <div className="card-body">
             {[['Casual leave', b.cl_quota, b.cl_used, false], ['Privilege leave', b.pl_quota, b.pl_used, true]].map(([label, q, u, v]) => (
               <div className="balance-row" key={label}>
-                <div className="meter-top"><span className="strong">{label}</span><span><b>{q - u}</b> <span className="muted">/ {q} left</span></span></div>
+                <div className="meter-top"><span className="strong">{label}</span><b>{q - u}</b></div>
                 <Progress used={u} quota={q} violet={v} />
               </div>
             ))}

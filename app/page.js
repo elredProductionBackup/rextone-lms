@@ -1,7 +1,7 @@
 import { auth, signIn } from '../auth.js'
 import sql, { getBalance } from '../lib/db.js'
 import { today, fmt, long, daysBetween } from '../lib/leave.js'
-import { Icon, Shell, Flash, Empty, Progress, TypeBadge, Status, daysWord } from './ui.js'
+import { Icon, Shell, Flash, Empty, Progress, TypeBadge, Status } from './ui.js'
 import { TodayCard } from './today.js'
 
 async function login(formData) {
@@ -60,15 +60,13 @@ export default async function Home({ searchParams }) {
       <div className="grid-stats">
         <div className="card stat">
           <div className="stat-top"><span className="stat-label">Casual leave (CL)</span><span className="stat-icon">{Icon.umbrella}</span></div>
-          <div className="stat-value">{b.cl_quota - b.cl_used} <small>of {b.cl_quota} left</small></div>
+          <div className="stat-value">{b.cl_quota - b.cl_used}</div>
           <Progress used={b.cl_used} quota={b.cl_quota} />
-          <div className="stat-sub">{daysWord(b.cl_used)} used</div>
         </div>
         <div className="card stat">
           <div className="stat-top"><span className="stat-label">Privilege leave (PL)</span><span className="stat-icon violet">{Icon.umbrella}</span></div>
-          <div className="stat-value">{b.pl_quota - b.pl_used} <small>of {b.pl_quota} left</small></div>
+          <div className="stat-value">{b.pl_quota - b.pl_used}</div>
           <Progress used={b.pl_used} quota={b.pl_quota} violet />
-          <div className="stat-sub">{daysWord(b.pl_used)} used</div>
         </div>
         <div className="card stat stat-wide">
           <div className="stat-top"><span className="stat-label">Next holiday</span><span className="stat-icon green">{Icon.calendar}</span></div>

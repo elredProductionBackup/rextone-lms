@@ -42,12 +42,10 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
           <label className="choice">
             <input type="radio" name="type" value="CL" checked={type === 'CL'} onChange={() => setType('CL')} />
             <span className="choice-title">Casual leave</span>
-            <span className="choice-sub"><b>{clLeft}</b> days left</span>
           </label>
           <label className="choice violet">
             <input type="radio" name="type" value="PL" checked={type === 'PL'} onChange={() => setType('PL')} />
             <span className="choice-title">Privilege leave</span>
-            <span className="choice-sub"><b>{plLeft}</b> days left</span>
           </label>
         </div>
       </fieldset>
