@@ -15,7 +15,7 @@ async function post(text) {
 const checkinButton = { type: 'button', style: 'primary', action_id: 'checkin', text: { type: 'plain_text', text: ':white_check_mark: Check in', emoji: true } }
 const checkoutButton = { type: 'button', action_id: 'checkout', text: { type: 'plain_text', text: ':checkered_flag: Check out', emoji: true } }
 
-// Morning: Check in + Check out. Evening: Check out only.
+// Morning: Check in only. Evening: Check out only.
 function attendanceMessage(t, evening) {
   const day = fmt(t, { weekday: 'long', day: 'numeric', month: 'long' })
   const text = evening ? `Check out for ${day}` : `Attendance for ${day}`
@@ -23,8 +23,8 @@ function attendanceMessage(t, evening) {
     channel: process.env.SLACK_ATTENDANCE_CHANNEL,
     text,
     blocks: [
-      { type: 'section', text: { type: 'mrkdwn', text: `*${text}*\n${evening ? 'Heading out? Tap to check out.' : 'Tap a button to mark your attendance.'}` } },
-      { type: 'actions', elements: evening ? [checkoutButton] : [checkinButton, checkoutButton] },
+      { type: 'section', text: { type: 'mrkdwn', text: `*${text}*` } },
+      { type: 'actions', elements: [evening ? checkoutButton : checkinButton] },
     ],
   }
 }

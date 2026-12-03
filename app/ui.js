@@ -72,6 +72,7 @@ export function Shell({ session, area, active, title, badge, actions, children }
       <header className="topbar">
         <div className="topbar-left">
           <label htmlFor="nav-open" className="menu-btn" aria-hidden="true">{Icon.menu}</label>
+          <a href={area === 'admin' ? '/admin' : '/'} className="logo" aria-label="Rextone HRMS home"><img src="/icon.svg" alt="" width="32" height="32" /></a>
           {isAdmin(session) && (
             <a href={area === 'admin' ? '/' : '/admin'} className={area === 'admin' ? 'mode on' : 'mode'} role="switch" aria-checked={area === 'admin'} aria-label="Admin view">
               <span className="mode-text">{area === 'admin' ? 'Admin' : 'Employee'}</span><span className="mode-knob" />
