@@ -1,6 +1,6 @@
 import sql from '../../../../lib/db.js'
 import { isValidSlackSignature, slackApi } from '../../../../lib/slack.js'
-import { today } from '../../../../lib/leave.js'
+import { today, addDays, fmt } from '../../../../lib/leave.js'
 import { clock as time, punch } from '../../../../lib/attendance.js'
 
 // Slack calls this when someone taps Check in / Check out on the daily attendance message.
@@ -50,5 +50,13 @@ async function record(slackUserId, action) {
   }
   if (result === 'not-checked-in') return 'You have not checked in today. Tap *Check in* first.'
   if (result === 'already') return `You already checked out at *${time(at)}*.`
-  return `:checkered_flag: Checked out at *${time(at)}*. See you tomorrow!`
+  return `:checkered_flag: Checked out at *${time(at)}*. See you ${await nextWorkday(today())}!`
+}
+
+// 'tomorrow', or 'on Monday' when the days in between are Sundays or holidays (e.g. checking out on Saturday).
+async function nextWorkday(t) {
+  const off = new Set((await sql`select date::text as d from holidays where date > ${t} and date <= ${addDays(t, 14)}`).map((h) => h.d))
+  let d = addDays(t, 1)
+  while (new Date(d + 'T00:00:00Z').getUTCDay() === 0 || off.has(d)) d = addDays(d, 1)
+  return d === addDays(t, 1) ? 'tomorrow' : `on ${fmt(d, { weekday: 'long' })}`
 }

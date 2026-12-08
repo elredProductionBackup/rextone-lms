@@ -31,7 +31,7 @@ function attendanceMessage(t, evening) {
 
 // Two daily runs (vercel.json; Hobby plan fires within the hour):
 //   /api/cron              08:00 IST: attendance buttons, birthdays/anniversaries, day-before holiday reminder, Monday digest
-//   /api/cron?run=evening  17:00 IST: check-out reminder
+//   /api/cron?run=evening  18:00 IST: check-out reminder
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
