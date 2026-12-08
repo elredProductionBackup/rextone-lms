@@ -139,4 +139,6 @@ export function Status({ s, e, now }) {
   return <span className="badge green"><span className="dot" />Upcoming</span>
 }
 
-export const daysWord = (n) => (n === 0.5 ? 'Half day' : `${n} ${n === 1 ? 'day' : 'days'}`)
+// half: 'first' | 'second' | null (older half-day rows have none, so they stay 'Half day').
+export const daysWord = (n, half) =>
+  half ? `${half === 'first' ? 'First' : 'Second'} half` : n === 0.5 ? 'Half day' : `${n} ${n === 1 ? 'day' : 'days'}`

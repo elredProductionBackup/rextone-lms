@@ -16,7 +16,7 @@ export async function applyLeave(formData) {
   const type = formData.get('type')
   const start = formData.get('start')
   const end = formData.get('end')
-  const half = formData.get('half') === 'on'
+  const half = ['first', 'second'].includes(formData.get('half')) ? formData.get('half') : null
   const reason = String(formData.get('reason') || '').slice(0, 500)
   const year = today().slice(0, 4)
 
@@ -38,10 +38,10 @@ export async function applyLeave(formData) {
   const left = type === 'CL' ? b.cl_quota - b.cl_used : b.pl_quota - b.pl_used
   if (days > left) fail(`Only ${left} ${type} left, requested ${days}`)
 
-  await sql`insert into leaves (email, type, start_date, end_date, days, reason)
-            values (${email}, ${type}, ${start}, ${end}, ${days}, ${reason})`
+  await sql`insert into leaves (email, type, start_date, end_date, days, half, reason)
+            values (${email}, ${type}, ${start}, ${end}, ${days}, ${half}, ${reason})`
   revalidatePath('/', 'layout')
-  const what = half ? 'half day' : `${days} working day${days === 1 ? '' : 's'}`
+  const what = half ? `${half} half` : `${days} working day${days === 1 ? '' : 's'}`
   redirect(`/my-leaves?ok=` + encodeURIComponent(`Leave added (${what}).`))
 }
 

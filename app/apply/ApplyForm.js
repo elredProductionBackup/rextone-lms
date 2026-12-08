@@ -5,13 +5,13 @@ import { DateField, fromISO, toISO, dateLabel } from '../pickers.js'
 import { countLeaveDays } from '../../lib/leave.js'
 
 const short = { weekday: 'short', day: 'numeric', month: 'short' }
-const plural = (n) => (n === 0.5 ? 'Half day' : `${n} working day${n === 1 ? '' : 's'}`)
+const plural = (n, half) => (half ? `${half === 'first' ? 'First' : 'Second'} half` : `${n} working day${n === 1 ? '' : 's'}`)
 
 export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
   const [type, setType] = useState('CL')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
-  const [half, setHalf] = useState(false)
+  const [half, setHalf] = useState('') // '' = full day, 'first' | 'second' = half day
 
   const off = new Set(holidays.map((h) => h.d))
   const single = start && start === end
@@ -56,21 +56,28 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
           {/* Dates after the chosen To date are disabled, so start can't be after end. */}
           <DateField name="start" label="From date" placeholder="Start date" value={start} selectsStart
             minDate={new Date(year, 0, 1)} {...range} maxDate={end ? fromISO(end) : range.maxDate}
-            onChange={(d) => { setStart(d); if (!end) setEnd(d); setHalf(false) }} />
+            onChange={(d) => { setStart(d); if (!end) setEnd(d); setHalf('') }} />
         </div>
         <div className="field">
           <span>To</span>
           <DateField name="end" label="To date" placeholder="End date" value={end} selectsEnd align="right"
             minDate={start ? fromISO(start) : new Date(year, 0, 1)} {...range}
-            onChange={(d) => { setEnd(d); if (!start) setStart(d); setHalf(false) }} />
+            onChange={(d) => { setEnd(d); if (!start) setStart(d); setHalf('') }} />
         </div>
       </div>
 
       {single && (
-        <label className="switch">
-          <input type="checkbox" name="half" checked={half} onChange={(e) => setHalf(e.target.checked)} />
-          Half day <span className="muted">(uses 0.5 day)</span>
-        </label>
+        <fieldset className="field">
+          <legend>Duration</legend>
+          <div className="choices three">
+            {[['', 'Full day'], ['first', 'First half'], ['second', 'Second half']].map(([v, label]) => (
+              <label className="choice" key={v}>
+                <input type="radio" name="half" value={v} checked={half === v} onChange={() => setHalf(v)} />
+                <span className="choice-title">{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       )}
 
       <label className="field">
@@ -81,7 +88,7 @@ export default function ApplyForm({ action, clLeft, plLeft, holidays, year }) {
       {start && (
         <div className={`summary ${problem ? 'warn' : ''}`} aria-live="polite">
           <span>{single ? dateLabel(start) : `${dateLabel(start, short)} – ${dateLabel(end, short)}`}</span>
-          <b>{problem || plural(days)}</b>
+          <b>{problem || plural(days, single && half)}</b>
         </div>
       )}
 

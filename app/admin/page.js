@@ -11,7 +11,7 @@ export default async function AdminOverview() {
   const now = today()
   const [[{ count }], week, [next], team] = await Promise.all([
     sql`select count(*)::int as count from employees`,
-    sql`select l.email, e.name, l.type, l.start_date::text as s, l.end_date::text as e, l.days
+    sql`select l.email, e.name, l.type, l.start_date::text as s, l.end_date::text as e, l.days, l.half
         from leaves l join employees e using (email)
         where l.start_date <= ${addDays(now, 6)} and l.end_date >= ${now} order by l.start_date`,
     sql`select date::text as d, name from holidays where date >= ${now} order by date limit 1`,
@@ -51,7 +51,7 @@ export default async function AdminOverview() {
             <Avatar name={l.name} email={l.email} />
             <div className="grow">
               <div className="item-title">{l.name || l.email}</div>
-              <div className="item-sub">{span(l.s, l.e)} · {daysWord(l.days)}</div>
+              <div className="item-sub">{span(l.s, l.e)} · {daysWord(l.days, l.half)}</div>
             </div>
             <div className="item-tags"><TypeBadge type={l.type} /><Status s={l.s} e={l.e} now={now} /></div>
           </div>

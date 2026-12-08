@@ -9,7 +9,7 @@ export default async function MyLeaves({ searchParams }) {
   const now = today()
   const year = Number(now.slice(0, 4))
   const leaves = await sql`
-    select type, start_date::text as s, end_date::text as e, days, reason, created_at::date::text as applied from leaves
+    select type, start_date::text as s, end_date::text as e, days, half, reason, created_at::date::text as applied from leaves
     where email = ${session.user.email} and extract(year from start_date) = ${year} order by start_date desc`
 
   return (
@@ -25,7 +25,7 @@ export default async function MyLeaves({ searchParams }) {
                   <tr key={l.s}>
                     <td className="cell-main">{l.s === l.e ? long(l.s) : `${long(l.s)} – ${long(l.e)}`}</td>
                     <td data-label="Type"><TypeBadge type={l.type} /></td>
-                    <td data-label="Days" className="nowrap">{daysWord(l.days)}</td>
+                    <td data-label="Days" className="nowrap">{daysWord(l.days, l.half)}</td>
                     <td data-label="Status"><Status s={l.s} e={l.e} now={now} /></td>
                     <td data-label="Reason" className="muted">{l.reason || '—'}</td>
                     <td data-label="Applied on" className="muted nowrap">{long(l.applied)}</td>

@@ -17,6 +17,7 @@ create table leaves (
   start_date date not null,
   end_date date not null check (end_date >= start_date),
   days numeric(4,1) not null, -- 0.5 = half day
+  half text check (half in ('first', 'second')), -- which half for a half day; null = full day(s)
   reason text,
   created_at timestamptz default now()
 );

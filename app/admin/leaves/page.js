@@ -11,7 +11,7 @@ export default async function AdminLeaves({ searchParams }) {
   const now = today()
   const year = Number(now.slice(0, 4))
   const leaves = await sql`
-    select l.id, l.email, e.name, l.type, l.start_date::text as s, l.end_date::text as e, l.days, l.reason
+    select l.id, l.email, e.name, l.type, l.start_date::text as s, l.end_date::text as e, l.days, l.half, l.reason
     from leaves l join employees e using (email)
     where extract(year from l.start_date) = ${year} order by l.start_date desc`
 
@@ -29,14 +29,14 @@ export default async function AdminLeaves({ searchParams }) {
                     <td className="cell-main"><div className="who"><Avatar name={l.name} email={l.email} /><span className="who-name">{l.name || l.email}</span></div></td>
                     <td data-label="Dates" className="nowrap">{l.s === l.e ? long(l.s) : `${long(l.s)} – ${long(l.e)}`}</td>
                     <td data-label="Type"><TypeBadge type={l.type} /></td>
-                    <td data-label="Days" className="nowrap">{daysWord(l.days)}</td>
+                    <td data-label="Days" className="nowrap">{daysWord(l.days, l.half)}</td>
                     <td data-label="Status"><Status s={l.s} e={l.e} now={now} /></td>
                     <td data-label="Reason" className="muted">{l.reason || '—'}</td>
                     <td className="right cell-full">
                       <form action={deleteLeave}>
                         <input type="hidden" name="id" value={l.id} />
                         <ConfirmButton className="btn danger sm" title="Revoke leave?" confirmLabel="Revoke"
-                          message={`${l.name || l.email}'s ${daysWord(l.days).toLowerCase()} ${l.type} (${l.s === l.e ? long(l.s) : `${long(l.s)} – ${long(l.e)}`}) will be deleted and the days go back to their balance.`}>Revoke</ConfirmButton>
+                          message={`${l.name || l.email}'s ${daysWord(l.days, l.half).toLowerCase()} ${l.type} (${l.s === l.e ? long(l.s) : `${long(l.s)} – ${long(l.e)}`}) will be deleted and the days go back to their balance.`}>Revoke</ConfirmButton>
                       </form>
                     </td>
                   </tr>
